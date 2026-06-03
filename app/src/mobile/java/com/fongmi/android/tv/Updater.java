@@ -25,6 +25,8 @@ import java.util.Locale;
 
 public class Updater implements Download.Callback {
 
+    private static final boolean ENABLED = false;
+
     private DialogUpdateBinding binding;
     private final Download download;
     private AlertDialog dialog;
@@ -50,6 +52,7 @@ public class Updater implements Download.Callback {
     }
 
     public Updater force() {
+        if (!ENABLED) return this;
         Notify.show(R.string.update_check);
         Setting.putUpdate(true);
         return this;
@@ -61,6 +64,7 @@ public class Updater implements Download.Callback {
     }
 
     public void start(Activity activity) {
+        if (!ENABLED) return;
         if (!Setting.getUpdate()) return;
         Task.execute(() -> doInBackground(activity));
     }

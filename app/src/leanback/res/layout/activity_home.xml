@@ -60,6 +60,7 @@
         android:background="@drawable/shape_ui_surface"
         android:gravity="center_vertical"
         android:orientation="vertical"
+        android:visibility="gone"
         android:paddingStart="32dp"
         android:paddingEnd="32dp">
 
