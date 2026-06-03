@@ -6,8 +6,13 @@
     <color name="ui_scrim">#33000000</color>
     <color name="ui_surface">#B81C1C1F</color>
     <color name="ui_surface_soft">#801C1C1F</color>
-    <color name="ui_selected">#343140</color>
-    <color name="ui_selected_stroke">#6B5F86</color>
+    <color name="ui_selected">#CCF4C542</color>
+    <color name="ui_selected_stroke">#FFFFD76A</color>
+    <color name="tv_shell">#CC101318</color>
+    <color name="tv_panel">#D914171C</color>
+    <color name="tv_panel_soft">#6614171C</color>
+    <color name="tv_focus">#F4C542</color>
+    <color name="tv_focus_text">#111316</color>
     <color name="ui_text_primary">@color/white_90</color>
     <color name="ui_text_secondary">@color/white_60</color>
 
