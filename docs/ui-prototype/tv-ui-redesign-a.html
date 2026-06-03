@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeeBox TV UI Redesign A</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --surface: rgba(20, 23, 28, .82);
+      --surface-strong: rgba(12, 14, 18, .92);
+      --surface-soft: rgba(255, 255, 255, .07);
+      --line: rgba(255, 255, 255, .1);
+      --text: rgba(255, 255, 255, .94);
+      --muted: rgba(255, 255, 255, .62);
+      --weak: rgba(255, 255, 255, .38);
+      --accent: #f4c542;
+      --accent-strong: #ffd76a;
+      --cyan: #55c6c2;
+      --blue: #79a8ff;
+      --green: #68d391;
+      --red: #ff6b6b;
+      --focus: 0 0 0 3px rgba(244, 197, 66, .92), 0 16px 34px rgba(0, 0, 0, .38);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        linear-gradient(115deg, rgba(8, 12, 16, .98), rgba(17, 21, 26, .96) 48%, rgba(6, 7, 9, 1)),
+        #07080a;
+      letter-spacing: 0;
+      overflow: hidden;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .tv {
+      width: 100vw;
+      height: 100vh;
+      min-width: 1100px;
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 28px;
+      padding: 34px 42px 36px;
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 28%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 72px);
+    }
+
+    .rail {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 22px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(16, 19, 24, .94), rgba(10, 12, 16, .76));
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .34);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #101114;
+      background: linear-gradient(135deg, var(--accent), #85e6cd);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    .brand-title strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      display: block;
+      margin-top: 5px;
+      color: var(--weak);
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .nav button {
+      height: 56px;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav button:focus-visible,
+    .nav button.active {
+      outline: 0;
+      color: #111316;
+      background: var(--accent);
+      box-shadow: var(--focus);
+      transform: translateX(4px);
+    }
+
+    .nav i {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, .1);
+      color: inherit;
+      font-style: normal;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .nav button.active i,
+    .nav button:focus-visible i {
+      background: rgba(0, 0, 0, .16);
+    }
+
+    .rail-status {
+      margin-top: auto;
+      padding: 16px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .rail-status span {
+      display: block;
+      color: var(--weak);
+      font-size: 12px;
+    }
+
+    .rail-status strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 17px;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 22px;
+    }
+
+    .topbar {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .page-kicker {
+      color: var(--weak);
+      font-size: 13px;
+    }
+
+    .page-title {
+      margin-top: 4px;
+      font-size: 30px;
+      font-weight: 850;
+      line-height: 1.15;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill {
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .06);
+      white-space: nowrap;
+    }
+
+    .clock {
+      color: var(--text);
+      font-size: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .screen {
+      display: none;
+      min-height: 0;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .home-grid {
+      height: 100%;
+      display: grid;
+      grid-template-rows: minmax(220px, 34vh) minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .hero {
+      min-height: 220px;
+      display: grid;
+      grid-template-columns: minmax(430px, 1fr) 330px;
+      gap: 18px;
+    }
+
+    .hero-feature {
+      position: relative;
+      overflow: hidden;
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      background:
+        linear-gradient(120deg, rgba(28, 62, 70, .9), rgba(13, 16, 21, .84)),
+        #11151a;
+    }
+
+    .hero-feature::after {
+      content: "";
+      position: absolute;
+      right: 26px;
+      top: 26px;
+      width: 35%;
+      height: calc(100% - 52px);
+      border-radius: 8px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, .16) 0 8px, rgba(255, 255, 255, .04) 8px 18px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      max-width: 55%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      color: #121418;
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .hero h1 {
+      margin-top: 16px;
+      font-size: 42px;
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .focusable {
+      border: 0;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    .focusable:focus-visible {
+      outline: 0;
+      box-shadow: var(--focus);
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .primary {
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 8px;
+      color: #111316;
+      background: var(--accent);
+      font-weight: 850;
+    }
+
+    .secondary {
+      height: 48px;
+      padding: 0 18px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .08);
+      font-weight: 720;
+    }
+
+    .quick-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .quick-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--surface);
+      text-align: left;
+    }
+
+    .quick-card b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .quick-card span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .content-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.35fr .9fr;
+      gap: 22px;
+    }
+
+    .panel {
+      min-height: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-strong);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 22px;
+    }
+
+    .section-head span {
+      color: var(--weak);
+      font-size: 13px;
+    }
+
+    .poster-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .poster-card {
+      min-width: 0;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: transparent;
+      text-align: left;
+    }
+
+    .poster-art {
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #26343c, #111418);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+    }
+
+    .poster-card:nth-child(2n) .poster-art {
+      background: linear-gradient(135deg, #382f46, #111418);
+    }
+
+    .poster-card:nth-child(3n) .poster-art {
+      background: linear-gradient(135deg, #2f4437, #111418);
+    }
+
+    .tag {
+      max-width: 72px;
+      overflow: hidden;
+      padding: 4px 7px;
+      border-radius: 5px;
+      color: #111316;
+      background: var(--accent);
+      font-size: 11px;
+      font-weight: 850;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quality {
+      color: rgba(255, 255, 255, .72);
+      font-size: 12px;
+    }
+
+    .poster-name {
+      margin-top: 10px;
+      overflow: hidden;
+      color: rgba(255, 255, 255, .86);
+      font-size: 15px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .06);
+      text-align: left;
+    }
+
+    .thumb {
+      height: 44px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(85, 198, 194, .5), rgba(255, 255, 255, .06));
+    }
+
+    .list-item b {
+      display: block;
+      font-size: 16px;
+    }
+
+    .list-item span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .progress {
+      width: 76px;
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .vod-layout,
+    .search-layout,
+    .setting-layout {
+      height: 100%;
+      display: grid;
+      gap: 22px;
+    }
+
+    .vod-layout {
+      grid-template-columns: 220px 1fr;
+    }
+
+    .category-panel {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .chip {
+      height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .06);
+      text-align: left;
+    }
+
+    .chip.active,
+    .chip:focus-visible {
+      outline: 0;
+      color: #111316;
+      background: var(--accent);
+      box-shadow: var(--focus);
+    }
+
+    .poster-wall {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .poster-wall .poster-art {
+      aspect-ratio: 2 / 3;
+    }
+
+    .search-layout {
+      grid-template-columns: minmax(360px, .82fr) 1.4fr;
+    }
+
+    .search-box {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      border: 2px solid rgba(244, 197, 66, .78);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .07);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .key {
+      height: 46px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .08);
+      font-weight: 800;
+    }
+
+    .word-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .word {
+      height: 40px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .setting-layout {
+      grid-template-columns: 320px 1fr;
+    }
+
+    .setting-menu {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .setting-item {
+      min-height: 62px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, .06);
+      text-align: left;
+    }
+
+    .setting-item b {
+      display: block;
+      font-size: 17px;
+    }
+
+    .setting-item span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .setting-item.active,
+    .setting-item:focus-visible {
+      outline: 0;
+      color: #111316;
+      background: var(--accent);
+      box-shadow: var(--focus);
+    }
+
+    .detail-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .detail-card {
+      min-height: 118px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .detail-card b {
+      display: block;
+      font-size: 19px;
+    }
+
+    .detail-card span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1200px), (max-height: 700px) {
+      .tv {
+        transform: scale(.86);
+        transform-origin: top left;
+        width: 116.28vw;
+        height: 116.28vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv">
+    <aside class="rail">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div class="brand-title">
+          <strong>LeeBox</strong>
+          <span>电视端界面方案 A</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="电视端导航">
+        <button class="active" data-page="home"><i>01</i><span>首页</span></button>
+        <button data-page="vod"><i>02</i><span>点播</span></button>
+        <button data-page="search"><i>03</i><span>搜索</span></button>
+        <button data-page="keep"><i>04</i><span>收藏</span></button>
+        <button data-page="setting"><i>05</i><span>设置</span></button>
+      </nav>
+
+      <div class="rail-status">
+        <span>当前接口</span>
+        <strong>默认资源站</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="page-kicker" id="pageKicker">推荐入口</div>
+          <div class="page-title" id="pageTitle">首页</div>
+        </div>
+        <div class="top-actions">
+          <div class="pill">站点：默认</div>
+          <div class="pill">线路：自动</div>
+          <div class="clock" id="clock">20:24</div>
+        </div>
+      </header>
+
+      <section class="screen active" id="home">
+        <div class="home-grid">
+          <div class="hero">
+            <div class="hero-feature">
+              <div class="hero-text">
+                <span class="eyebrow">继续观看</span>
+                <h1>长安的荔枝</h1>
+                <p>第 8 集已看到 32 分钟。首屏保留内容吸引力，焦点默认落在继续播放，减少电视端启动后的操作层级。</p>
+                <div class="hero-actions">
+                  <button class="primary focusable">继续播放</button>
+                  <button class="secondary focusable">查看详情</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-panel">
+              <button class="quick-card focusable"><b>直播</b><span>进入频道列表</span></button>
+              <button class="quick-card focusable"><b>历史</b><span>最近观看记录</span></button>
+              <button class="quick-card focusable"><b>本地</b><span>文件与推送</span></button>
+              <button class="quick-card focusable"><b>配置</b><span>接口与订阅</span></button>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <div class="panel">
+              <div class="section-head">
+                <h2>热门推荐</h2>
+                <span>横向浏览</span>
+              </div>
+              <div class="poster-row">
+                <button class="poster-card focusable"><div class="poster-art"><span class="tag">剧集</span><span class="quality">4K</span></div><div class="poster-name">折腰</div></button>
+                <button class="poster-card focusable"><div class="poster-art"><span class="tag">电影</span><span class="quality">HD</span></div><div class="poster-name">疾速追杀</div></button>
+                <button class="poster-card focusable"><div class="poster-art"><span class="tag">综艺</span><span class="quality">新</span></div><div class="poster-name">歌手</div></button>
+                <button class="poster-card focusable"><div class="poster-art"><span class="tag">动漫</span><span class="quality">更至 9</span></div><div class="poster-name">灵笼</div></button>
+                <button class="poster-card focusable"><div class="poster-art"><span class="tag">纪录</span><span class="quality">1080P</span></div><div class="poster-name">地球脉动</div></button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head">
+                <h2>观看进度</h2>
+                <span>最近 3 条</span>
+              </div>
+              <div class="list">
+                <button class="list-item focusable"><span class="thumb"></span><span><b>庆余年 第二季</b><span>第 12 集 18:20</span></span><span class="progress"><i style="width: 62%"></i></span></button>
+                <button class="list-item focusable"><span class="thumb"></span><span><b>边水往事</b><span>第 6 集 04:11</span></span><span class="progress"><i style="width: 38%"></i></span></button>
+                <button class="list-item focusable"><span class="thumb"></span><span><b>沙丘 2</b><span>01:22:08</span></span><span class="progress"><i style="width: 71%"></i></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="vod">
+        <div class="vod-layout">
+          <div class="panel category-panel">
+            <button class="chip active">全部</button>
+            <button class="chip">电影</button>
+            <button class="chip">剧集</button>
+            <button class="chip">综艺</button>
+            <button class="chip">动漫</button>
+            <button class="chip">纪录片</button>
+            <button class="chip">短剧</button>
+          </div>
+          <div class="panel">
+            <div class="section-head">
+              <h2>点播内容</h2>
+              <span>6 列海报墙</span>
+            </div>
+            <div class="poster-wall">
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">2026</span><span class="quality">4K</span></div><div class="poster-name">藏海传</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">2025</span><span class="quality">全</span></div><div class="poster-name">书卷一梦</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">热播</span><span class="quality">HD</span></div><div class="poster-name">酱园弄</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">更新</span><span class="quality">12</span></div><div class="poster-name">临江仙</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">推荐</span><span class="quality">4K</span></div><div class="poster-name">蛟龙行动</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">高分</span><span class="quality">9.1</span></div><div class="poster-name">机器人之梦</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">新片</span><span class="quality">HD</span></div><div class="poster-name">破地狱</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">剧集</span><span class="quality">24</span></div><div class="poster-name">凡人修仙传</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">动漫</span><span class="quality">更</span></div><div class="poster-name">斗破苍穹</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">综艺</span><span class="quality">新</span></div><div class="poster-name">现在就出发</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">经典</span><span class="quality">BD</span></div><div class="poster-name">让子弹飞</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">纪录</span><span class="quality">8集</span></div><div class="poster-name">风味人间</div></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="search">
+        <div class="search-layout">
+          <div class="panel">
+            <div class="search-box">长安</div>
+            <div class="keyboard">
+              <button class="key focusable">A</button><button class="key focusable">B</button><button class="key focusable">C</button><button class="key focusable">D</button><button class="key focusable">E</button><button class="key focusable">F</button>
+              <button class="key focusable">G</button><button class="key focusable">H</button><button class="key focusable">I</button><button class="key focusable">J</button><button class="key focusable">K</button><button class="key focusable">L</button>
+              <button class="key focusable">M</button><button class="key focusable">N</button><button class="key focusable">O</button><button class="key focusable">P</button><button class="key focusable">Q</button><button class="key focusable">R</button>
+              <button class="key focusable">S</button><button class="key focusable">T</button><button class="key focusable">U</button><button class="key focusable">V</button><button class="key focusable">W</button><button class="key focusable">X</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="section-head">
+              <h2>搜索结果</h2>
+              <span>关键词与热词同屏</span>
+            </div>
+            <div class="word-cloud">
+              <button class="word focusable">长安的荔枝</button>
+              <button class="word focusable">庆余年</button>
+              <button class="word focusable">藏海传</button>
+              <button class="word focusable">折腰</button>
+              <button class="word focusable">边水往事</button>
+            </div>
+            <div class="poster-row" style="margin-top: 22px;">
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">剧集</span><span class="quality">更新</span></div><div class="poster-name">长安的荔枝</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">电影</span><span class="quality">HD</span></div><div class="poster-name">长安三万里</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">纪录</span><span class="quality">全</span></div><div class="poster-name">长安十二时辰</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">短剧</span><span class="quality">新</span></div><div class="poster-name">长安秘闻录</div></button>
+              <button class="poster-card focusable"><div class="poster-art"><span class="tag">综艺</span><span class="quality">热</span></div><div class="poster-name">长安夜谈</div></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="keep">
+        <div class="panel">
+          <div class="section-head">
+            <h2>收藏与历史</h2>
+            <span>收藏、历史、追更保持同一布局</span>
+          </div>
+          <div class="poster-wall">
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">收藏</span><span class="quality">剧集</span></div><div class="poster-name">庆余年 第二季</div></button>
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">追更</span><span class="quality">12</span></div><div class="poster-name">凡人修仙传</div></button>
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">历史</span><span class="quality">62%</span></div><div class="poster-name">沙丘 2</div></button>
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">收藏</span><span class="quality">电影</span></div><div class="poster-name">年会不能停</div></button>
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">追更</span><span class="quality">更</span></div><div class="poster-name">灵笼</div></button>
+            <button class="poster-card focusable"><div class="poster-art"><span class="tag">历史</span><span class="quality">18%</span></div><div class="poster-name">边水往事</div></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="setting">
+        <div class="setting-layout">
+          <div class="panel setting-menu">
+            <button class="setting-item active"><b>播放设置</b><span>播放器、解码、字幕、倍速</span></button>
+            <button class="setting-item"><b>接口配置</b><span>点播、直播、解析、订阅</span></button>
+            <button class="setting-item"><b>界面显示</b><span>壁纸、主题、海报列数</span></button>
+            <button class="setting-item"><b>数据维护</b><span>备份、恢复、缓存清理</span></button>
+            <button class="setting-item"><b>关于应用</b><span>版本、更新、设备信息</span></button>
+          </div>
+          <div class="panel">
+            <div class="section-head">
+              <h2>播放设置</h2>
+              <span>二级内容直接在右侧展开</span>
+            </div>
+            <div class="detail-board">
+              <div class="detail-card"><b>默认播放器</b><span>ExoPlayer，失败时自动尝试备用内核。</span></div>
+              <div class="detail-card"><b>画面比例</b><span>默认适应屏幕，可切换原始比例、裁剪、拉伸。</span></div>
+              <div class="detail-card"><b>字幕偏移</b><span>保留原有字幕设置入口，电视端展示更大。</span></div>
+              <div class="detail-card"><b>播放记录</b><span>自动记录进度，并在首页继续观看展示。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const pages = {
+      home: ["推荐入口", "首页"],
+      vod: ["内容浏览", "点播"],
+      search: ["快速检索", "搜索"],
+      keep: ["个人内容", "收藏"],
+      setting: ["系统配置", "设置"]
+    };
+
+    const navButtons = Array.from(document.querySelectorAll(".nav button"));
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    const pageKicker = document.getElementById("pageKicker");
+    const pageTitle = document.getElementById("pageTitle");
+
+    function activate(page) {
+      navButtons.forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+      screens.forEach((screen) => screen.classList.toggle("active", screen.id === page));
+      pageKicker.textContent = pages[page][0];
+      pageTitle.textContent = pages[page][1];
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => activate(button.dataset.page));
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("zh-CN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 30000);
+  </script>
+</body>
+</html>

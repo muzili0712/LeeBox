@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginEnd="10dp"
+    android:background="@drawable/shape_search_thread_dialog"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="18dp">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/my_search_thread_title"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/close"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/shape_search_thread_close"
+            android:padding="10dp"
+            android:src="@drawable/ic_search_thread_close" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option5"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="5">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="5" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check5"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option10"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="10">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="10" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check10"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option16"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="16">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="16" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check16"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option24"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="24">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="24" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check24"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option32"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="32">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="32" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check32"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/option48"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/shape_search_thread_item"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:tag="48">
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/SearchThreadOptionText"
+            android:text="48" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/check48"
+            style="@style/SearchThreadCheck"
+            tools:visibility="visible" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</androidx.appcompat.widget.LinearLayoutCompat>

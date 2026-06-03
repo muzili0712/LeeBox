@@ -1,0 +1,176 @@
+<style>
+  .tv-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .tv-card {
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(10,12,16,.82);
+    cursor: pointer;
+  }
+  .tv-card.selected {
+    outline: 3px solid #ffc107;
+    outline-offset: 3px;
+  }
+  .tv-preview {
+    aspect-ratio: 16 / 9;
+    padding: 14px;
+    background:
+      linear-gradient(135deg, rgba(22,38,44,.95), rgba(7,8,10,.98)),
+      radial-gradient(circle at 80% 8%, rgba(255,193,7,.22), transparent 32%);
+  }
+  .mock-tv {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    background: #08090b;
+    color: rgba(255,255,255,.9);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .rail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 18%;
+    padding: 4%;
+    background: rgba(255,255,255,.06);
+  }
+  .rail div {
+    height: 9%;
+    margin-bottom: 14%;
+    border-radius: 5px;
+    background: rgba(255,255,255,.22);
+  }
+  .rail div:first-child {
+    background: #ffc107;
+  }
+  .hero {
+    position: absolute;
+    left: 22%;
+    right: 4%;
+    top: 8%;
+    height: 38%;
+    border-radius: 10px;
+    background: linear-gradient(120deg, rgba(60,126,148,.8), rgba(255,193,7,.22));
+  }
+  .rows {
+    position: absolute;
+    left: 22%;
+    right: 4%;
+    bottom: 8%;
+    height: 36%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3%;
+  }
+  .poster {
+    border-radius: 7px;
+    background: rgba(255,255,255,.14);
+  }
+  .top-tabs {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 8%;
+    height: 10%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2%;
+  }
+  .top-tabs div {
+    border-radius: 999px;
+    background: rgba(255,255,255,.14);
+  }
+  .top-tabs div:first-child {
+    background: #ffc107;
+  }
+  .wall {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 25%;
+    bottom: 8%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3%;
+  }
+  .ops {
+    position: absolute;
+    inset: 7%;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4%;
+  }
+  .ops div {
+    border-radius: 9px;
+    background: rgba(255,255,255,.12);
+  }
+  .ops div:first-child {
+    grid-row: span 2;
+    background: rgba(255,193,7,.28);
+  }
+  .tv-body {
+    padding: 16px;
+  }
+  .tv-body h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+  }
+  .tv-body p {
+    margin: 0;
+    color: rgba(255,255,255,.66);
+    line-height: 1.5;
+  }
+</style>
+
+<h2>电视端首版 UI 方向</h2>
+<p class="subtitle">范围：仅覆盖电视端首页、点播、搜索、收藏、设置等非播放界面；手机端、直播播放页、视频播放控制暂时不动。点击你偏好的方向，也可以直接在终端说想混合哪几项。</p>
+
+<div class="tv-options">
+  <div class="tv-card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="tv-preview">
+      <div class="mock-tv">
+        <div class="rail"><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="hero"></div>
+        <div class="rows"><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div></div>
+      </div>
+    </div>
+    <div class="tv-body">
+      <h3>A. 左侧导航 + 推荐首屏</h3>
+      <p>推荐。更像电视端入口，遥控器路径短，首页能同时承载快捷入口、继续观看、推荐内容和站点状态。</p>
+    </div>
+  </div>
+
+  <div class="tv-card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="tv-preview">
+      <div class="mock-tv">
+        <div class="top-tabs"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="wall"><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div><div class="poster"></div></div>
+      </div>
+    </div>
+    <div class="tv-body">
+      <h3>B. 顶部分类 + 海报墙</h3>
+      <p>最接近现有 Leanback 思路，改造成本较低；但首页入口感弱，功能项和内容浏览容易挤在同一层级。</p>
+    </div>
+  </div>
+
+  <div class="tv-card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="tv-preview">
+      <div class="mock-tv">
+        <div class="ops"><div></div><div></div><div></div><div></div><div></div></div>
+      </div>
+    </div>
+    <div class="tv-body">
+      <h3>C. 工具面板式首页</h3>
+      <p>适合重度用户，把搜索、历史、收藏、配置和站点切换放得很近；视觉更克制，但影视内容吸引力弱。</p>
+    </div>
+  </div>
+</div>
