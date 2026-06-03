@@ -2,7 +2,25 @@
 
     <color name="primary">@color/blue_500</color>
     <color name="primaryDark">@color/blue_700</color>
-    <color name="accent">@color/blue_500</color>
-    <color name="indicator">@color/white_80</color>
+    <color name="accent">#FFC107</color>
+    <color name="indicator">@color/transparent</color>
+    <color name="my_card">#B81D1D1F</color>
+    <color name="my_panel">#B8202024</color>
+    <color name="my_muted">#8F8F96</color>
+    <color name="my_divider">#2C2C30</color>
+    <color name="my_blue">#66A7FF</color>
+    <color name="my_orange">#F59B32</color>
+    <color name="my_red">#FF5252</color>
+    <color name="my_pink">#FF4081</color>
+    <color name="my_green">#45C4AA</color>
+    <color name="my_purple">#C061E8</color>
+    <color name="ui_scrim">#33000000</color>
+    <color name="ui_surface">#B81C1C1F</color>
+    <color name="ui_surface_soft">#801C1C1F</color>
+    <color name="ui_surface_strong">#D91C1C1F</color>
+    <color name="ui_selected">#343140</color>
+    <color name="ui_selected_stroke">#5B5470</color>
+    <color name="ui_text_primary">@color/white_90</color>
+    <color name="ui_text_secondary">@color/white_60</color>
 
 </resources>

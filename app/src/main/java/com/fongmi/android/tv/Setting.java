@@ -26,6 +26,15 @@ public class Setting {
         Prefers.put("keyword", keyword);
     }
 
+    public static int getSearchThread() {
+        int thread = Prefers.getInt("search_thread", 24);
+        return thread == 5 || thread == 10 || thread == 16 || thread == 24 || thread == 32 || thread == 48 ? thread : 24;
+    }
+
+    public static void putSearchThread(int thread) {
+        Prefers.put("search_thread", thread);
+    }
+
     public static String getHot() {
         return Prefers.getString("hot");
     }
@@ -56,6 +65,14 @@ public class Setting {
 
     public static void putWallType(int type) {
         Prefers.put("wall_type", type);
+    }
+
+    public static int getTheme() {
+        return Prefers.getInt("theme", -1);
+    }
+
+    public static void putTheme(int theme) {
+        Prefers.put("theme", theme);
     }
 
     public static int getReset() {

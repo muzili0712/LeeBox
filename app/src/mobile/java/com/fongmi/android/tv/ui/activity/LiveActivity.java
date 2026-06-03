@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.C;
@@ -59,6 +60,7 @@ import com.fongmi.android.tv.ui.custom.CustomSeekView;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
+import com.fongmi.android.tv.ui.dialog.LiveSettingDialog;
 import com.fongmi.android.tv.ui.dialog.LiveDialog;
 import com.fongmi.android.tv.ui.dialog.PassDialog;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
@@ -70,6 +72,7 @@ import com.fongmi.android.tv.utils.PiP;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.Util;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -78,7 +81,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassCallback, ConfigCallback, LiveCallback, GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, CastDialog.Listener, InfoDialog.Listener {
+public class LiveActivity extends PlaybackActivity implements CustomKeyDown.Listener, TrackDialog.Listener, Biometric.Callback, PassCallback, ConfigCallback, LiveCallback, GroupAdapter.OnClickListener, ChannelAdapter.OnClickListener, EpgDataAdapter.OnClickListener, CastDialog.Listener, InfoDialog.Listener, LiveSettingDialog.Listener {
 
     private ActivityLiveBinding mBinding;
     private ChannelAdapter mChannelAdapter;
@@ -95,6 +98,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private Runnable mR1;
     private Runnable mR2;
     private Runnable mR3;
+    private boolean fullscreen;
     private boolean rotate;
     private int count;
     private PiP mPiP;
@@ -113,11 +117,6 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private Live getHome() {
         return LiveConfig.get().getHome();
-    }
-
-    @Override
-    protected boolean customWall() {
-        return false;
     }
 
     @Override
@@ -154,6 +153,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
         super.onCreate(savedInstanceState);
         Util.hideSystemUI(this);
     }
@@ -174,6 +174,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         setRecyclerView();
         setVideoView();
         setViewModel();
+        exitFullscreen();
     }
 
     @Override
@@ -204,6 +205,10 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.control.action.getRoot().setOnTouchListener(this::onActionTouch);
         mBinding.video.setOnTouchListener((view, event) -> mKeyDown.onTouchEvent(event));
+        if (mBinding.headerPrev != null) mBinding.headerPrev.setOnClickListener(view -> prevChannel());
+        if (mBinding.headerNext != null) mBinding.headerNext.setOnClickListener(view -> nextChannel());
+        if (mBinding.headerCast != null) mBinding.headerCast.setOnClickListener(view -> onCast());
+        if (mBinding.headerConfig != null) mBinding.headerConfig.setOnClickListener(view -> onConfig());
     }
 
     private void setRecyclerView() {
@@ -356,9 +361,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onRotate() {
-        setR1Callback();
-        setRotate(!isRotate());
-        setRequestedOrientation(ResUtil.isLand(this) ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        toggleFullscreen();
     }
 
     private void checkPlay() {
@@ -401,6 +404,11 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void onConfig() {
+        LiveSettingDialog.create().show(this);
+        hideControl();
+    }
+
+    private void onSubscription() {
         HistoryDialog.create(this).readOnly().type(1).show();
         hideControl();
     }
@@ -427,6 +435,86 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         player().toggleDecode();
         setR1Callback();
         setDecode();
+    }
+
+    private void onPreference() {
+        String[] items = {getString(R.string.live_setting_invert), getString(R.string.live_setting_across), getString(R.string.live_setting_change)};
+        boolean[] checked = {Setting.isInvert(), Setting.isAcross(), Setting.isChange()};
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.live_setting_preference).setMultiChoiceItems(items, checked, (dialog, which, isChecked) -> {
+            if (which == 0) onInvert();
+            if (which == 1) onAcross();
+            if (which == 2) onChange();
+        }).setPositiveButton(R.string.dialog_positive, null).show();
+    }
+
+    @Override
+    public CharSequence getLiveSettingLine() {
+        return mBinding.control.action.line.getText().length() == 0 ? getString(R.string.live_line, 1) : mBinding.control.action.line.getText();
+    }
+
+    @Override
+    public CharSequence getLiveSettingScale() {
+        return mBinding.control.action.scale.getText();
+    }
+
+    @Override
+    public CharSequence getLiveSettingDecode() {
+        return mBinding.control.action.decode.getText();
+    }
+
+    @Override
+    public CharSequence getLiveSettingChange() {
+        return getString(Setting.isChange() ? R.string.live_setting_on : R.string.live_setting_off);
+    }
+
+    @Override
+    public CharSequence getLiveSettingInvert() {
+        return getString(Setting.isInvert() ? R.string.live_setting_on : R.string.live_setting_off);
+    }
+
+    @Override
+    public CharSequence getLiveSettingAcross() {
+        return getString(Setting.isAcross() ? R.string.live_setting_on : R.string.live_setting_off);
+    }
+
+    @Override
+    public void onLiveSettingLine() {
+        onLine();
+    }
+
+    @Override
+    public void onLiveSettingScale() {
+        onScale();
+    }
+
+    @Override
+    public void onLiveSettingDecode() {
+        onDecode();
+    }
+
+    @Override
+    public void onLiveSettingChange() {
+        onChange();
+    }
+
+    @Override
+    public void onLiveSettingInvert() {
+        onInvert();
+    }
+
+    @Override
+    public void onLiveSettingAcross() {
+        onAcross();
+    }
+
+    @Override
+    public void onLiveSettingPreference() {
+        onPreference();
+    }
+
+    @Override
+    public void onLiveSettingSubscription() {
+        onSubscription();
     }
 
     private void onChoose() {
@@ -456,12 +544,17 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void hideUI() {
+        if (!isFullscreen() && !isInPictureInPictureMode()) return;
         if (isGone(mBinding.recycler)) return;
         mBinding.recycler.setVisibility(View.GONE);
         setPosition();
     }
 
     private void showUI() {
+        if (isFullscreen()) {
+            showControl();
+            return;
+        }
         if (isVisible(mBinding.recycler) || mGroupAdapter.getItemCount() == 0) return;
         mBinding.recycler.setVisibility(View.VISIBLE);
         mBinding.channel.requestFocus();
@@ -508,13 +601,32 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void showControl() {
         if (service() == null || isInPictureInPictureMode()) return;
+        if (!isFullscreen()) {
+            showPortraitControl();
+            return;
+        }
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
-        mBinding.control.right.rotate.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        mBinding.control.right.getRoot().setVisibility(View.VISIBLE);
+        mBinding.control.right.rotate.setVisibility(View.GONE);
         mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        mBinding.control.getRoot().setVisibility(View.VISIBLE);
+        setR1Callback();
+        hideInfo();
+    }
+
+    private void showPortraitControl() {
+        mBinding.control.info.setVisibility(View.GONE);
+        mBinding.control.cast.setVisibility(View.GONE);
+        mBinding.control.right.getRoot().setVisibility(View.GONE);
+        mBinding.control.center.setVisibility(View.GONE);
+        mBinding.control.bottom.setVisibility(View.GONE);
+        mBinding.control.back.setVisibility(View.VISIBLE);
+        mBinding.control.top.setVisibility(View.VISIBLE);
+        mBinding.control.title.setVisibility(View.VISIBLE);
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         setR1Callback();
         hideInfo();
@@ -648,6 +760,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.widget.line.setText(mChannel.getLine());
         mBinding.widget.name.setText(mChannel.getShow());
         mBinding.control.title.setText(mChannel.getShow());
+        if (mBinding.liveTitle != null) mBinding.liveTitle.setText(mChannel.getShow());
         mBinding.widget.namePip.setText(mChannel.getShow());
         mBinding.widget.number.setText(mChannel.getNumber());
         mBinding.widget.numberPip.setText(mChannel.getNumber());
@@ -662,6 +775,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         boolean hasTitle = !data.getTitle().isEmpty();
         mEpgDataAdapter.addAll(epg.getList());
         if (hasTitle) mBinding.control.title.setText(getString(R.string.detail_title, mChannel.getShow(), data.getTitle()));
+        if (hasTitle && mBinding.liveTitle != null) mBinding.liveTitle.setText(getString(R.string.detail_title, mChannel.getShow(), data.getTitle()));
         mBinding.widget.name.setMaxEms(hasTitle ? 12 : 48);
         mBinding.widget.play.setText(data.format());
         setWidth(epg);
@@ -966,6 +1080,46 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         return rotate;
     }
 
+    public boolean isFullscreen() {
+        return fullscreen;
+    }
+
+    private void setFullscreen(boolean fullscreen) {
+        this.fullscreen = fullscreen;
+    }
+
+    private void toggleFullscreen() {
+        if (isLock()) return;
+        if (isFullscreen()) exitFullscreen();
+        else enterFullscreen();
+    }
+
+    private void enterFullscreen() {
+        if (isFullscreen()) return;
+        setFullscreen(true);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
+        mBinding.video.setLayoutParams(new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (mBinding.liveHeader != null) mBinding.liveHeader.setVisibility(View.GONE);
+        mBinding.recycler.setVisibility(View.GONE);
+        hideEpg();
+        hideControl();
+        setRotate(false);
+        mKeyDown.resetScale();
+    }
+
+    private void exitFullscreen() {
+        setFullscreen(false);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
+        mBinding.video.setLayoutParams(new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.55f));
+        if (mBinding.liveHeader != null) mBinding.liveHeader.setVisibility(View.VISIBLE);
+        if (mGroupAdapter != null && mGroupAdapter.getItemCount() > 0) mBinding.recycler.setVisibility(View.VISIBLE);
+        setPosition();
+        hideEpg();
+        hideControl();
+        setRotate(false);
+        if (mKeyDown != null) mKeyDown.resetScale();
+    }
+
     public void setRotate(boolean rotate) {
         this.rotate = rotate;
         if (rotate) {
@@ -1048,14 +1202,13 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     public void onSingleTap() {
-        onToggle();
+        if (isVisible(mBinding.control.getRoot())) hideControl();
+        else showControl();
     }
 
     @Override
     public void onDoubleTap() {
-        if (isVisible(mBinding.recycler)) hideUI();
-        if (isVisible(mBinding.control.getRoot())) hideControl();
-        else showControl();
+        toggleFullscreen();
     }
 
     @Override
@@ -1097,6 +1250,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         Util.hideSystemUI(this);
+        if (isFullscreen() && newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) exitFullscreen();
+        if (!isFullscreen() && newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
     }
 
     @Override
@@ -1120,12 +1275,12 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected void onBackInvoked() {
-        if (isVisible(mBinding.control.getRoot())) {
+        if (isFullscreen()) {
+            exitFullscreen();
+        } else if (isVisible(mBinding.control.getRoot())) {
             hideControl();
         } else if (isVisible(mBinding.widget.info)) {
             hideInfo();
-        } else if (isVisible(mBinding.recycler)) {
-            hideUI();
         } else if (!isLock()) {
             if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             super.onBackInvoked();

@@ -2,7 +2,8 @@
 <com.fongmi.android.tv.ui.custom.ProgressLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/progressLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/ui_scrim">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler"
@@ -13,4 +14,3 @@
         android:padding="24dp" />
 
 </com.fongmi.android.tv.ui.custom.ProgressLayout>
-

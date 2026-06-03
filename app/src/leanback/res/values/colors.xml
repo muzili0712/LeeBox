@@ -2,6 +2,13 @@
 
     <color name="primary">@color/black</color>
     <color name="primaryDark">@color/black</color>
-    <color name="accent">@color/blue_500</color>
+    <color name="accent">#FFC107</color>
+    <color name="ui_scrim">#33000000</color>
+    <color name="ui_surface">#B81C1C1F</color>
+    <color name="ui_surface_soft">#801C1C1F</color>
+    <color name="ui_selected">#343140</color>
+    <color name="ui_selected_stroke">#6B5F86</color>
+    <color name="ui_text_primary">@color/white_90</color>
+    <color name="ui_text_secondary">@color/white_60</color>
 
 </resources>

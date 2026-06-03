@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ui_scrim"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:orientation="horizontal"
@@ -47,9 +48,9 @@
                 android:nextFocusDown="@id/keyboard"
                 android:singleLine="true"
                 android:textColor="@color/white"
-                android:textColorHint="@color/white"
+                android:textColorHint="@color/ui_text_secondary"
                 android:textCursorDrawable="@drawable/shape_cursor"
-                android:textSize="24sp" />
+                android:textSize="22sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -91,8 +92,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
                     android:text="@string/search_record"
-                    android:textColor="@color/white"
-                    android:textSize="24sp" />
+                    android:textColor="@color/ui_text_secondary"
+                    android:textSize="22sp" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recordRecycler"
@@ -113,8 +114,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
                 android:text="@string/search_hot"
-                android:textColor="@color/white"
-                android:textSize="24sp" />
+                android:textColor="@color/ui_text_secondary"
+                android:textSize="22sp" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/wordRecycler"

@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.fongmi.android.tv.Constant;
+import com.fongmi.android.tv.Setting;
 import com.fongmi.android.tv.api.SiteApi;
 import com.fongmi.android.tv.api.config.VodConfig;
 import com.fongmi.android.tv.bean.Result;
@@ -24,6 +25,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -101,8 +103,9 @@ public class SiteViewModel extends ViewModel {
 
     public void searchContent(List<Site> sites, String keyword, boolean quick) {
         int epoch = stopSearch();
+        Semaphore semaphore = new Semaphore(Setting.getSearchThread());
         sites.forEach(site -> {
-            FluentFuture<Result> future = FluentFuture.from(Task.largeExecutor().submit(SearchTask.create(site, keyword, quick))).withTimeout(Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS, Task.scheduler());
+            FluentFuture<Result> future = FluentFuture.from(Task.largeExecutor().submit(() -> searchWithLimit(semaphore, site, keyword, quick))).withTimeout(Constant.TIMEOUT_SEARCH, TimeUnit.MILLISECONDS, Task.scheduler());
             searchFuture.add(future);
             future.addCallback(Task.callback(
                     result -> {
@@ -110,6 +113,15 @@ public class SiteViewModel extends ViewModel {
                     }
             ), MoreExecutors.directExecutor());
         });
+    }
+
+    private Result searchWithLimit(Semaphore semaphore, Site site, String keyword, boolean quick) throws Exception {
+        semaphore.acquire();
+        try {
+            return SearchTask.create(site, keyword, quick).call();
+        } finally {
+            semaphore.release();
+        }
     }
 
     private void execute(TaskType type, MutableLiveData<Result> liveData, Callable<Result> callable) {

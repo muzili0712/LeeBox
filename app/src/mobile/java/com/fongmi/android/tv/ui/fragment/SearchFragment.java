@@ -110,18 +110,25 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
             @Override
             public void afterTextChanged(Editable s) {
                 requireActivity().invalidateOptionsMenu();
+                updateClear();
                 getWord(s.toString());
             }
         });
+        mBinding.clear.setOnClickListener(view -> onReset());
         getParentFragmentManager().setFragmentResultListener("result", getViewLifecycleOwner(), (requestKey, bundle) -> {
             if (bundle.getBoolean("edit", false)) Util.showKeyboard(mBinding.keyword);
         });
+    }
+
+    private void updateClear() {
+        mBinding.clear.setVisibility(empty() ? View.GONE : View.VISIBLE);
     }
 
     private void checkKeyword() {
         boolean visible = requireActivity().getSupportFragmentManager().findFragmentByTag(CollectFragment.class.getSimpleName()) != null;
         if (TextUtils.isEmpty(getKeyword()) && !visible) Util.showKeyboard(mBinding.keyword);
         setKeyword(getKeyword());
+        updateClear();
         getWord(getKeyword());
     }
 
@@ -212,7 +219,7 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
 
     @Override
     public void onPrepareMenu(@NonNull Menu menu) {
-        menu.findItem(R.id.action_reset).setVisible(!empty());
+        menu.findItem(R.id.action_reset).setVisible(false);
     }
 
     @Override

@@ -55,9 +55,163 @@
     </style>
 
     <style name="ToolbarTextAppearance" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textSize">20sp</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/white</item>
         <item name="titleTextColor">@color/white</item>
+    </style>
+
+    <style name="UiTitle">
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="UiBody">
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="UiCaption">
+        <item name="android:textColor">@color/ui_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="SearchThreadOptionText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="SearchThreadCheck">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:src">@drawable/ic_search_thread_check</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <style name="UiLiveSettingRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="UiLiveSettingLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="UiLiveSettingValue">
+        <item name="android:layout_width">132dp</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/shape_ui_surface_soft_round</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="UiLiveSettingMenu">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">58dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">19sp</item>
+    </style>
+
+    <style name="UiLiveSettingPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">4dp</item>
+    </style>
+
+    <style name="UiLiveSettingAction">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/shape_ui_surface_soft_round</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="UiSettingSection">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ui_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="UiSettingPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/shape_ui_surface_round</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+    </style>
+
+    <style name="UiSettingRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="UiSettingRowLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="UiSettingRowValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">middle</item>
+        <item name="android:maxWidth">120dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/ui_text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="UiSettingChevron">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:text">&gt;</item>
+        <item name="android:textColor">@color/ui_text_secondary</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="UiSettingDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/white_10</item>
+    </style>
+
+    <style name="UiSettingIconAction">
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">7dp</item>
     </style>
 
 </resources>

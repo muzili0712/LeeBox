@@ -5,9 +5,54 @@
     <string name="app_history">最近观看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">点播</string>
+    <string name="nav_vod">首页</string>
     <string name="nav_live">直播</string>
-    <string name="nav_setting">设置</string>
+    <string name="nav_keep_history">历史/收藏</string>
+    <string name="nav_setting">我的</string>
+
+    <!-- My -->
+    <string name="my_brand">LeeBox</string>
+    <string name="my_common">常用功能</string>
+    <string name="my_more">设置与更多</string>
+    <string name="my_subscription">订阅管理</string>
+    <string name="my_search">搜索线程</string>
+    <string name="my_wallpaper">换张壁纸</string>
+    <string name="my_theme">主题模式</string>
+    <string name="my_local">本地视频</string>
+    <string name="my_link">播放链接</string>
+    <string name="my_setting">设置</string>
+    <string name="my_channel">官方频道</string>
+    <string name="my_about">关于</string>
+    <string name="my_sub_vod">配置订阅</string>
+    <string name="my_sub_live">直播订阅</string>
+    <string name="my_wallpaper_local">本地壁纸切换</string>
+    <string name="my_wallpaper_online">在线壁纸切换</string>
+    <string name="my_search_thread_title">请选择搜索线程数</string>
+    <string name="my_theme_system">跟随系统</string>
+    <string name="my_theme_light">浅色模式</string>
+    <string name="my_theme_dark">深色模式</string>
+    <string name="my_about_message">版本：%1$s</string>
+    <string name="my_channel_url" translatable="false">https://github.com/FongMi/TV</string>
+
+    <!-- Settings -->
+    <string name="setting_section_content">显示与内容</string>
+    <string name="setting_section_playback">播放设置</string>
+    <string name="setting_section_data">数据管理</string>
+    <string name="setting_more">更多</string>
+    <string name="player_section_display">画面显示</string>
+    <string name="player_section_control">播放控制</string>
+    <string name="player_section_decode">解码与音轨</string>
+    <string name="player_section_content">内容处理</string>
+
+    <!-- Live setting -->
+    <string name="live_setting_line">线路选择</string>
+    <string name="live_setting_change">超时换源</string>
+    <string name="live_setting_preference">偏好设置</string>
+    <string name="live_setting_subscription">订阅设置</string>
+    <string name="live_setting_on">开启</string>
+    <string name="live_setting_off">关闭</string>
+    <string name="live_setting_invert">反向换台</string>
+    <string name="live_setting_across">跨分组换台</string>
 
     <!-- Menu -->
     <string name="menu_sync">同步</string>

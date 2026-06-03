@@ -3,9 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:layout_marginBottom="4dp"
-    android:background="@drawable/shape_live"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
+    android:background="@drawable/selector_live_panel_item"
     android:gravity="center"
     android:orientation="horizontal">
 
@@ -16,8 +16,9 @@
         android:layout_marginEnd="12dp"
         android:duplicateParentState="true"
         android:fontFeatureSettings="tnum"
+        android:paddingStart="14dp"
         android:textColor="@color/live"
-        android:textSize="14sp"
+        android:textSize="16sp"
         tools:text="01" />
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -33,9 +34,12 @@
         android:layout_height="wrap_content"
         android:duplicateParentState="true"
         android:ellipsize="marquee"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp"
         android:singleLine="true"
         android:textColor="@color/live"
-        android:textSize="14sp"
+        android:textSize="16sp"
         tools:text="CNN" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

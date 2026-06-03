@@ -104,6 +104,7 @@ public class VodFragment extends BaseFragment implements ConfigCallback, SiteCal
         mBinding.top.setOnClickListener(this::onTop);
         mBinding.logo.setOnClickListener(this::onLogo);
         mBinding.link.setOnClickListener(this::onLink);
+        mBinding.prototypeSearch.setOnClickListener(view -> SearchActivity.start(requireActivity()));
         mBinding.title.setOnClickListener(this::onSite);
         mBinding.filter.setOnClickListener(this::onFilter);
         mBinding.filter.setOnLongClickListener(this::onLink);

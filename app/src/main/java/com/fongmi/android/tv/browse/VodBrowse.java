@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
@@ -64,11 +65,21 @@ class VodBrowse {
         VodConfig.get().ensureLoaded();
         String keyword = Trans.t2s(query);
         List<Site> sites = VodConfig.get().getSites().stream().filter(Site::isSearchable).toList();
-        List<ListenableFuture<List<MediaItem>>> futures = sites.stream().map(site -> Task.largeExecutor().submit(() -> searchSite(site, keyword))).toList();
+        Semaphore semaphore = new Semaphore(Setting.getSearchThread());
+        List<ListenableFuture<List<MediaItem>>> futures = sites.stream().map(site -> Task.largeExecutor().submit(() -> searchSite(semaphore, site, keyword))).toList();
         List<MediaItem> items = collectResults(futures);
         items.sort((a, b) -> matchScore(b, keyword) - matchScore(a, keyword));
         searchCache = ImmutableList.copyOf(items.subList(0, Math.min(items.size(), SEARCH_LIMIT)));
         return searchCache;
+    }
+
+    private static List<MediaItem> searchSite(@NonNull Semaphore semaphore, @NonNull Site site, @NonNull String keyword) throws Exception {
+        semaphore.acquire();
+        try {
+            return searchSite(site, keyword);
+        } finally {
+            semaphore.release();
+        }
     }
 
     private static List<MediaItem> searchSite(@NonNull Site site, @NonNull String keyword) throws Exception {

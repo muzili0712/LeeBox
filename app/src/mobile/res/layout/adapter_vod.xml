@@ -4,14 +4,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
+    android:layout_margin="6dp"
     android:foreground="@drawable/shape_vod">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/image"
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:background="@color/black_20"
+        android:background="@color/ui_surface_soft"
         app:shapeAppearanceOverlay="@style/Vod.Grid" />
 
     <com.google.android.material.imageview.ShapeableImageView
@@ -22,7 +22,7 @@
         android:layout_alignTop="@+id/image"
         android:layout_alignEnd="@+id/image"
         android:layout_alignBottom="@+id/name"
-        android:background="@color/black_50"
+        android:background="@color/black_60"
         android:scaleType="center"
         android:src="@drawable/ic_vod_delete"
         android:visibility="gone"
@@ -76,8 +76,8 @@
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/white"
-        app:autoSizeMaxTextSize="14sp"
-        app:autoSizeMinTextSize="12sp"
+        app:autoSizeMaxTextSize="13sp"
+        app:autoSizeMinTextSize="11sp"
         app:autoSizeStepGranularity="1sp"
         app:autoSizeTextType="uniform"
         tools:text="蜘蛛人" />

@@ -4,14 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/ui_scrim"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:menu="@menu/menu_history"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@color/transparent"
+            app:menu="@menu/menu_history"
         app:navigationIconTint="@android:color/white"
         app:title="@string/app_history"
         app:titleTextAppearance="@style/ToolbarTextAppearance" />
@@ -28,9 +30,9 @@
             android:layout_marginTop="-8dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="8dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="10dp"
             tools:listitem="@layout/adapter_vod" />
 
     </com.fongmi.android.tv.ui.custom.ProgressLayout>

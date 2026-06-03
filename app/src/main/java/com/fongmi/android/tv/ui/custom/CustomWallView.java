@@ -28,6 +28,7 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 
 import pl.droidsonroids.gif.GifDrawable;
@@ -39,6 +40,7 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
     private PlayerView video;
     private ExoPlayer player;
     private Drawable cache;
+    private boolean registered;
 
     public CustomWallView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -47,7 +49,17 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (!isInEditMode()) init();
+        if (isInEditMode()) return;
+        if (binding == null) init();
+        if (!registered) EventBus.getDefault().register(this);
+        registered = true;
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (registered) EventBus.getDefault().unregister(this);
+        registered = false;
+        super.onDetachedFromWindow();
     }
 
     private void init() {
@@ -86,17 +98,28 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
         if (drawable != null) {
             drawable.stop();
             drawable.recycle();
+            drawable = null;
         }
+        if (binding != null) binding.image.setImageDrawable(null);
+        cache = null;
     }
 
     private void load() {
         int wall = Setting.getWall();
         File file = FileUtil.getWall(wall);
-        cache = Drawable.createFromPath(FileUtil.getWallCache().getAbsolutePath());
+        cache = loadCache();
         if (Setting.getWallType() == 0 && wall != 0) loadRes(wall);
         else if (Setting.getWallType() == 2) loadVideo(file);
         else if (Setting.getWallType() == 1) loadGif(file);
         else loadImage();
+    }
+
+    private Drawable loadCache() {
+        try (FileInputStream input = new FileInputStream(FileUtil.getWallCache())) {
+            return Drawable.createFromStream(input, null);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void loadRes(int wall) {
@@ -143,7 +166,6 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
 
     @Override
     public void onCreate(@NonNull LifecycleOwner owner) {
-        EventBus.getDefault().register(this);
     }
 
     @Override
@@ -164,7 +186,8 @@ public class CustomWallView extends FrameLayout implements DefaultLifecycleObser
 
     @Override
     public void onDestroy(@NonNull LifecycleOwner owner) {
-        EventBus.getDefault().unregister(this);
+        if (registered) EventBus.getDefault().unregister(this);
+        registered = false;
         if (drawable != null) drawable.recycle();
         if (video != null) removeView(video);
         if (player != null) player.release();

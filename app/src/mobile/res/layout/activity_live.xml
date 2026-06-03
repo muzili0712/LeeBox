@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:keepScreenOn="true">
+    android:background="@color/ui_scrim"
+    android:keepScreenOn="true"
+    android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/video"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.55"
         android:background="@color/black"
         android:clickable="true"
         android:focusable="true">
@@ -43,12 +46,104 @@
     </FrameLayout>
 
     <androidx.appcompat.widget.LinearLayoutCompat
-        android:id="@+id/recycler"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:background="@drawable/shape_live_list"
+        android:id="@+id/liveHeader"
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/shape_ui_surface_round"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:visibility="gone"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/liveTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="河南卫视" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="142dp"
+            android:layout_height="54dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/shape_ui_surface_soft_round"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/headerPrev"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:rotation="180"
+                android:src="@drawable/ic_my_chevron"
+                app:tint="@color/ui_text_primary" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="1/1"
+                android:textColor="@color/ui_text_primary"
+                android:textSize="18sp" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/headerNext"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="10dp"
+                android:src="@drawable/ic_my_chevron"
+                app:tint="@color/ui_text_primary" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/headerCast"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="18dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="10dp"
+            android:src="@drawable/ic_control_cast"
+            app:tint="@color/ui_text_secondary" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/headerConfig"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="10dp"
+            android:src="@drawable/ic_nav_setting"
+            app:tint="@color/ui_text_secondary" />
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/recycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/shape_ui_surface_round"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:visibility="visible"
         tools:visibility="visible">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -57,10 +152,15 @@
             android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:padding="8dp"
+            android:paddingEnd="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="5"
             tools:listitem="@layout/adapter_group" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/my_divider" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/channel"
@@ -68,10 +168,9 @@
             android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:padding="8dp"
-            android:translationX="-16dp"
+            android:paddingStart="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            tools:itemCount="5"
+            tools:itemCount="10"
             tools:listitem="@layout/adapter_channel" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -80,11 +179,11 @@
             android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:padding="8dp"
+            android:paddingStart="8dp"
+            android:visibility="gone"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="5"
             tools:listitem="@layout/adapter_epg_data" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
-</FrameLayout>
-
+</androidx.appcompat.widget.LinearLayoutCompat>
