@@ -270,124 +270,132 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.google.android.material.textview.MaterialTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/UiSettingSection"
             android:layout_marginTop="24dp"
-            android:text="@string/my_more"
-            android:textColor="@color/ui_text_secondary"
-            android:textSize="12sp" />
+            android:text="@string/setting_section_playback" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/UiSettingPanel"
             android:layout_marginTop="10dp"
-            android:background="@drawable/shape_my_panel"
-            android:orientation="vertical"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/setting"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_nav_setting"
-                    app:tint="@color/ui_text_secondary" />
+                android:id="@+id/player"
+                style="@style/UiSettingRow">
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
-                    android:text="@string/my_setting"
-                    android:textColor="@color/ui_text_primary"
-                    android:textSize="14sp" />
+                    style="@style/UiSettingRowLabel"
+                    android:text="@string/setting_player" />
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:src="@drawable/ic_my_chevron"
-                    app:tint="@color/ui_text_secondary" />
+                <com.google.android.material.textview.MaterialTextView
+                    style="@style/UiSettingRowValue"
+                    android:text="@string/setting_more" />
+
+                <com.google.android.material.textview.MaterialTextView style="@style/UiSettingChevron" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="38dp"
-                android:background="@color/my_divider" />
+            <View style="@style/UiSettingDivider" />
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/channel"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_my_briefcase"
-                    app:tint="@color/ui_text_secondary" />
+                android:id="@+id/size"
+                style="@style/UiSettingRow">
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
-                    android:text="@string/my_channel"
-                    android:textColor="@color/ui_text_primary"
-                    android:textSize="14sp" />
+                    style="@style/UiSettingRowLabel"
+                    android:text="@string/setting_size" />
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:src="@drawable/ic_my_chevron"
-                    app:tint="@color/ui_text_secondary" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/sizeText"
+                    style="@style/UiSettingRowValue"
+                    tools:text="Medium" />
+
+                <com.google.android.material.textview.MaterialTextView style="@style/UiSettingChevron" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="38dp"
-                android:background="@color/my_divider" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/UiSettingSection"
+            android:layout_marginTop="22dp"
+            android:text="@string/setting_section_data" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            style="@style/UiSettingPanel"
+            android:layout_marginTop="10dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/about"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_my_help"
-                    app:tint="@color/ui_text_secondary" />
+                android:id="@+id/doh"
+                style="@style/UiSettingRow">
 
                 <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
-                    android:text="@string/my_about"
-                    android:textColor="@color/ui_text_primary"
-                    android:textSize="14sp" />
+                    style="@style/UiSettingRowLabel"
+                    android:text="@string/setting_doh" />
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:src="@drawable/ic_my_chevron"
-                    app:tint="@color/ui_text_secondary" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/dohText"
+                    style="@style/UiSettingRowValue"
+                    tools:text="Google" />
+
+                <com.google.android.material.textview.MaterialTextView style="@style/UiSettingChevron" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/UiSettingDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/cache"
+                style="@style/UiSettingRow">
+
+                <com.google.android.material.textview.MaterialTextView
+                    style="@style/UiSettingRowLabel"
+                    android:text="@string/setting_cache" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/cacheText"
+                    style="@style/UiSettingRowValue"
+                    tools:text="2.2 MB" />
+
+                <com.google.android.material.textview.MaterialTextView style="@style/UiSettingChevron" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/UiSettingDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                style="@style/UiSettingRow"
+                android:background="@color/transparent">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/backup"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:text="@string/setting_backup"
+                    android:textColor="@color/ui_text_primary"
+                    android:textSize="16sp" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="20dp"
+                    android:background="@color/white_10" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/restore"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical|end"
+                    android:text="@string/setting_restore"
+                    android:textColor="@color/ui_text_primary"
+                    android:textSize="16sp" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 

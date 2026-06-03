@@ -10,8 +10,16 @@
     <string name="nav_setting">設定</string>
 
     <!-- My -->
+    <string name="my_sub_wall">壁紙訂閱</string>
+    <string name="subscription_title">訂閱管理</string>
+    <string name="subscription_empty">暫無訂閱</string>
+    <string name="subscription_delete_title">刪除訂閱？</string>
+    <string name="subscription_delete_message">該訂閱記錄將被移除。</string>
+    <string name="subscription_current">當前</string>
     <string name="my_wallpaper_local">本地壁紙切換</string>
     <string name="my_wallpaper_online">線上壁紙切換</string>
+    <string name="my_wallpaper_local_desc">在內置壁紙之間切換</string>
+    <string name="my_wallpaper_online_desc">從壁紙訂閱刷新當前壁紙</string>
     <string name="my_search_thread_title">請選擇搜尋線程數</string>
 
     <!-- Menu -->

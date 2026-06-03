@@ -7,6 +7,7 @@ import com.fongmi.android.tv.api.Decoder;
 import com.fongmi.android.tv.api.loader.BaseLoader;
 import com.fongmi.android.tv.bean.Config;
 import com.fongmi.android.tv.bean.Depot;
+import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Parse;
 import com.fongmi.android.tv.bean.Rule;
 import com.fongmi.android.tv.bean.Site;
@@ -69,6 +70,10 @@ public class VodConfig extends BaseConfig {
         get().clear().config(config).load(callback);
     }
 
+    public static void syncLiveConfigsFromSubscriptions() {
+        get().syncLiveConfigs();
+    }
+
     public VodConfig init() {
         return config(Config.vod());
     }
@@ -112,6 +117,7 @@ public class VodConfig extends BaseConfig {
     @Override
     protected void load(Config config) throws Throwable {
         String json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG);
+        config.json(json);
         checkJson(config, Json.parse(json).getAsJsonObject());
     }
 
@@ -161,9 +167,43 @@ public class VodConfig extends BaseConfig {
 
     private void initLive(Config config, JsonObject object) {
         if (Json.isEmpty(object, "lives")) return;
-        Config temp = Config.find(config, LIVE).save();
+        List<Live> lives = getLiveConfigs(object);
+        Config.delete(config.getUrl(), LIVE);
+        saveLiveConfigs(lives);
+        Config temp = getLiveConfig(lives);
         boolean sync = LiveConfig.get().needSync(config.getUrl());
-        if (sync) LiveConfig.get().config(temp.update()).parse(object);
+        if (sync && !temp.isEmpty()) LiveConfig.get().config(temp.update()).parse(object);
+    }
+
+    private List<Live> getLiveConfigs(JsonObject object) {
+        String spider = Json.safeString(object, "spider");
+        return Json.safeListElement(object, "lives").stream().map(e -> Live.objectFrom(e, spider)).filter(item -> !item.getUrl().isEmpty()).toList();
+    }
+
+    private void saveLiveConfigs(List<Live> lives) {
+        lives.forEach(item -> Config.find(item.getUrl(), item.getName(), LIVE).save());
+    }
+
+    private Config getLiveConfig(List<Live> lives) {
+        if (lives.isEmpty()) return Config.create(LIVE);
+        Live live = lives.get(0);
+        return Config.find(live.getUrl(), live.getName(), LIVE);
+    }
+
+    private void syncLiveConfigs() {
+        for (Config config : Config.getAll(VOD)) syncLiveConfigs(config);
+    }
+
+    private void syncLiveConfigs(Config config) {
+        try {
+            if (config.isEmpty()) return;
+            Config.delete(config.getUrl(), LIVE);
+            String json = config.getJson();
+            if (TextUtils.isEmpty(json)) config.json(json = Decoder.getJson(UrlUtil.convert(config.getUrl()), TAG)).save();
+            JsonObject object = Json.parse(json).getAsJsonObject();
+            if (!Json.isEmpty(object, "lives")) saveLiveConfigs(getLiveConfigs(object));
+        } catch (Throwable ignored) {
+        }
     }
 
     private void initWall(Config config, JsonObject object) {

@@ -73,7 +73,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaCallback, B
 
     @Override
     protected void initEvent() {
-        mBinding.toolbar.setNavigationOnClickListener(view -> getRoot().change(2));
+        mBinding.toolbar.setNavigationOnClickListener(view -> getRoot().backFromPlayer());
         mBinding.ua.setOnClickListener(this::onUa);
         mBinding.aac.setOnClickListener(this::setAAC);
         mBinding.scale.setOnClickListener(this::onScale);

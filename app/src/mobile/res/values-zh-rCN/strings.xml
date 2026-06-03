@@ -25,8 +25,16 @@
     <string name="my_about">关于</string>
     <string name="my_sub_vod">配置订阅</string>
     <string name="my_sub_live">直播订阅</string>
+    <string name="my_sub_wall">壁纸订阅</string>
+    <string name="subscription_title">订阅管理</string>
+    <string name="subscription_empty">暂无订阅</string>
+    <string name="subscription_delete_title">删除订阅？</string>
+    <string name="subscription_delete_message">该订阅记录将被移除。</string>
+    <string name="subscription_current">当前</string>
     <string name="my_wallpaper_local">本地壁纸切换</string>
     <string name="my_wallpaper_online">在线壁纸切换</string>
+    <string name="my_wallpaper_local_desc">在内置壁纸之间切换</string>
+    <string name="my_wallpaper_online_desc">从壁纸订阅刷新当前壁纸</string>
     <string name="my_search_thread_title">请选择搜索线程数</string>
     <string name="my_theme_system">跟随系统</string>
     <string name="my_theme_light">浅色模式</string>

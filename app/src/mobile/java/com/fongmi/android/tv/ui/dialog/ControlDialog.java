@@ -86,6 +86,7 @@ public class ControlDialog extends BaseDialog implements ParseAdapter.OnClickLis
 
     @Override
     protected void initView() {
+        setMaxHeight();
         binding.decode.setText(parent.control.action.decode.getText());
         binding.ending.setText(parent.control.action.ending.getText());
         binding.opening.setText(parent.control.action.opening.getText());
@@ -96,6 +97,12 @@ public class ControlDialog extends BaseDialog implements ParseAdapter.OnClickLis
         setScaleText();
         setPlayer();
         setParse();
+    }
+
+    private void setMaxHeight() {
+        ViewGroup.LayoutParams params = binding.getRoot().getLayoutParams();
+        params.height = Math.min(ResUtil.getScreenHeight(requireContext()) / 2, ResUtil.dp2px(420));
+        binding.getRoot().setLayoutParams(params);
     }
 
     @Override
@@ -140,7 +147,7 @@ public class ControlDialog extends BaseDialog implements ParseAdapter.OnClickLis
         binding.parse.setHasFixedSize(true);
         binding.parse.setItemAnimator(null);
         binding.parse.addItemDecoration(new SpaceItemDecoration(8));
-        binding.parse.setAdapter(new ParseAdapter(this, ViewType.LIGHT));
+        binding.parse.setAdapter(new ParseAdapter(this, ViewType.DARK));
     }
 
     private void setScale(View view) {
@@ -204,5 +211,10 @@ public class ControlDialog extends BaseDialog implements ParseAdapter.OnClickLis
         void onScale(int tag);
 
         void onParse(Parse item);
+    }
+
+    @Override
+    protected boolean transparent() {
+        return true;
     }
 }

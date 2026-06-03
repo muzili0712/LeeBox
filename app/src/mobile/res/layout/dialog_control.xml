@@ -1,308 +1,285 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    tools:background="@color/white">
+    android:layout_height="wrap_content"
+    android:background="@drawable/shape_ui_surface_round"
+    android:clipToPadding="false"
+    android:fillViewport="false"
+    android:overScrollMode="never"
+    android:paddingStart="18dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="22dp"
+    android:scrollbars="none"
+    tools:background="@color/ui_surface_strong">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/control_speed"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp" />
-
-    <com.google.android.material.slider.Slider
-        android:id="@+id/speed"
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="-12dp"
-        android:layout_marginEnd="-12dp"
-        android:stepSize="0.25"
-        android:valueFrom="0.5"
-        android:valueTo="5"
-        app:tickColor="@color/accent"
-        app:tickVisible="false"
-        app:trackColorInactive="@color/blue_50" />
+        android:orientation="vertical">
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/parseText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="@string/parse"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp"
-        android:visibility="gone"
-        tools:visibility="visible" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/parse"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:orientation="horizontal"
-        android:visibility="gone"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:itemCount="5"
-        tools:listitem="@layout/adapter_parse_light"
-        tools:visibility="visible" />
-
-    <com.google.android.material.textview.MaterialTextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="@string/control_scale"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp" />
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fillViewport="true"
-        android:scrollbars="none">
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/shape_control_handle" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            style="@style/ControlDialogHeaderRow">
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/scale_0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:tag="0"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="預設" />
+                style="@style/ControlDialogTitle"
+                android:text="@string/control_speed" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/scale_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:tag="1"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="16:9" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/scale_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:tag="2"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="4:3" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/scale_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:tag="3"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="填充" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/scale_4"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/shape_accent"
-                android:tag="4"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="裁剪" />
+                style="@style/ControlDialogValue"
+                android:text="@string/play_speed" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
-    </HorizontalScrollView>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/play"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp" />
+        <com.google.android.material.slider.Slider
+            android:id="@+id/speed"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginStart="-10dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="-10dp"
+            android:stepSize="0.25"
+            android:valueFrom="0.5"
+            android:valueTo="5"
+            app:haloColor="@color/white_10"
+            app:thumbColor="@color/accent"
+            app:tickColor="@color/transparent"
+            app:tickVisible="false"
+            app:trackColorActive="@color/accent"
+            app:trackColorInactive="@color/white_10" />
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fillViewport="true"
-        android:scrollbars="none">
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/parseText"
+            style="@style/ControlDialogSection"
+            android:text="@string/parse"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/parse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:overScrollMode="never"
+            android:visibility="gone"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="5"
+            tools:listitem="@layout/adapter_parse_dark"
+            tools:visibility="visible" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/ControlDialogSection"
+            android:text="@string/control_scale" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/scale_0"
+                    style="@style/ControlDialogOption"
+                    android:tag="0"
+                    tools:text="默认" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/scale_1"
+                    style="@style/ControlDialogOption"
+                    android:layout_marginStart="8dp"
+                    android:tag="1"
+                    tools:text="16:9" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/scale_2"
+                    style="@style/ControlDialogOption"
+                    android:layout_marginStart="8dp"
+                    android:tag="2"
+                    tools:text="4:3" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/scale_3"
+                    style="@style/ControlDialogOption"
+                    android:layout_marginStart="8dp"
+                    android:tag="3"
+                    tools:text="填充" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/scale_4"
+                    style="@style/ControlDialogOption"
+                    android:layout_marginStart="8dp"
+                    android:tag="4"
+                    tools:text="裁剪" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+        </HorizontalScrollView>
+
+        <com.google.android.material.textview.MaterialTextView
+            style="@style/ControlDialogSection"
+            android:text="@string/play" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/player"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    tools:text="EXO" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/decode"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    tools:text="硬解" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/title"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/play_title"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/opening"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    tools:text="片头" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/ending"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    tools:text="片尾" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/loop"
+                    style="@style/ControlDialogOption"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/play_loop" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/track"
+            style="@style/ControlDialogSection"
+            android:text="@string/control_track"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/player"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="EXO" />
+                android:id="@+id/text"
+                style="@style/ControlDialogOption"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:tag="3"
+                android:text="@string/play_track_text"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/decode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="硬解" />
+                android:id="@+id/audio"
+                style="@style/ControlDialogOption"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:tag="1"
+                android:text="@string/play_track_audio"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/opening"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="片頭" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/ending"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/shape_accent"
-                android:textColor="@color/control"
-                android:textSize="14sp"
-                tools:text="片尾" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/shape_accent"
-                android:text="@string/play_title"
-                android:textColor="@color/control"
-                android:textSize="14sp"
+                android:id="@+id/video"
+                style="@style/ControlDialogOption"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:tag="2"
+                android:text="@string/play_track_video"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
-    </HorizontalScrollView>
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/track"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/control_track"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp"
-        android:visibility="gone"
-        tools:visibility="visible" />
-
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/shape_accent"
-            android:tag="3"
-            android:text="@string/play_track_text"
-            android:textColor="@color/control"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            android:id="@+id/other"
+            style="@style/ControlDialogSection"
+            android:text="@string/control_other" />
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/audio"
-            android:layout_width="wrap_content"
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/shape_accent"
-            android:tag="1"
-            android:text="@string/play_track_audio"
-            android:textColor="@color/control"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            android:orientation="horizontal">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/video"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/shape_accent"
-            android:tag="2"
-            android:text="@string/play_track_video"
-            android:textColor="@color/control"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/danmaku"
+                style="@style/ControlDialogOption"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/danmaku"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/timer"
+                style="@style/ControlDialogOption"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/play_timer" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
 
     </androidx.appcompat.widget.LinearLayoutCompat>
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/other"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/control_other"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="16sp" />
-
-    <androidx.appcompat.widget.LinearLayoutCompat
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/danmaku"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/shape_accent"
-            android:text="@string/danmaku"
-            android:textColor="@color/control"
-            android:textSize="14sp"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/loop"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/shape_accent"
-            android:text="@string/play_loop"
-            android:textColor="@color/control"
-            android:textSize="14sp" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/timer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/shape_accent"
-            android:text="@string/play_timer"
-            android:textColor="@color/control"
-            android:textSize="14sp" />
-
-    </androidx.appcompat.widget.LinearLayoutCompat>
-</androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.core.widget.NestedScrollView>

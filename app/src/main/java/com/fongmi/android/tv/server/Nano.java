@@ -63,7 +63,11 @@ public class Nano extends NanoHTTPD {
         if (session.getMethod() == Method.POST) parse(session, files);
         if (url.startsWith("/tvbus")) return ok(LiveConfig.getResp());
         if (url.startsWith("/device")) return ok(Device.get().toString());
-        for (Process process : process) if (process.isRequest(session, url)) return process.doResponse(session, url, files);
+        for (Process process : process) {
+            if (!process.isRequest(session, url)) continue;
+            Response response = process.doResponse(session, url, files);
+            return response == null ? error(Response.Status.INTERNAL_ERROR, "") : response;
+        }
         return getAssets(url.substring(1));
     }
 

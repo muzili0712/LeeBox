@@ -238,7 +238,7 @@ public class SettingFragment extends BaseFragment implements ConfigCallback, Sit
     }
 
     private void onPlayer(View view) {
-        getRoot().change(3);
+        getRoot().changePlayer(2);
     }
 
     private void onVersion(View view) {

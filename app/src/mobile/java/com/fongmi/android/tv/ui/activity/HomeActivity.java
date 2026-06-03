@@ -44,6 +44,7 @@ import com.fongmi.android.tv.ui.custom.FragmentStateManager;
 import com.fongmi.android.tv.ui.fragment.MyFragment;
 import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
+import com.fongmi.android.tv.ui.fragment.SubscriptionFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.Notify;
@@ -60,6 +61,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private FragmentStateManager mManager;
     private ActivityHomeBinding mBinding;
+    private int playerBackPosition;
     private int orientation;
 
     @Override
@@ -83,6 +85,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void initView(Bundle savedInstanceState) {
         orientation = getResources().getConfiguration().orientation;
+        playerBackPosition = 2;
         ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> setNavigationInsets(insets));
         initFragment(savedInstanceState);
         Updater.create().start(this);
@@ -134,6 +137,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
                 if (position == 1) return MyFragment.newInstance();
                 if (position == 2) return SettingFragment.newInstance();
                 if (position == 3) return SettingPlayerFragment.newInstance();
+                if (position == 4) return SubscriptionFragment.newInstance();
                 return null;
             }
         };
@@ -193,6 +197,15 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mManager.change(position);
     }
 
+    public void changePlayer(int backPosition) {
+        playerBackPosition = backPosition;
+        change(3);
+    }
+
+    public void backFromPlayer() {
+        change(playerBackPosition);
+    }
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onConfigEvent(ConfigEvent event) {
         switch (event.type()) {
@@ -241,7 +254,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         if (!mBinding.navigation.getMenu().findItem(R.id.vod).isVisible()) {
             setNavigation();
         } else if (mManager.isVisible(3)) {
-            change(2);
+            backFromPlayer();
+        } else if (mManager.isVisible(4)) {
+            change(1);
         } else if (mManager.isVisible(2)) {
             change(1);
         } else if (mManager.isVisible(1)) {
