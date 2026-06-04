@@ -192,6 +192,25 @@
                 android:layout_marginTop="8dp">
 
                 <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/kernel"
+                    style="@style/UiSettingRow">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        style="@style/UiSettingRowLabel"
+                        android:text="@string/player_kernel" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/kernelText"
+                        style="@style/UiSettingRowValue"
+                        tools:text="Media3" />
+
+                    <com.google.android.material.textview.MaterialTextView style="@style/UiSettingChevron" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <View style="@style/UiSettingDivider" />
+
+                <androidx.appcompat.widget.LinearLayoutCompat
                     android:id="@+id/tunnel"
                     style="@style/UiSettingRow">
 

@@ -41,6 +41,8 @@
     <string name="play_timer">定时</string>
     <string name="play_title">章节</string>
     <string name="play_scale">原始</string>
+    <string name="play_fullscreen">全屏</string>
+    <string name="play_restore_screen">还原窗口</string>
     <string name="play_config">配置</string>
     <string name="play_change">换源</string>
     <string name="play_invert">反转</string>
@@ -94,6 +96,7 @@
 
     <!-- Player -->
     <string name="player">播放核心</string>
+    <string name="player_kernel">播放器内核</string>
     <string name="player_render">渲染方式</string>
     <string name="player_scale">缩放比例</string>
     <string name="player_libass">字幕渲染</string>
@@ -161,6 +164,14 @@
     <string-array name="select_decode">
         <item>软解</item>
         <item>硬解</item>
+    </string-array>
+
+    <string-array name="select_player_kernel">
+        <item>系统</item>
+        <item>EXO</item>
+        <item>IJK</item>
+        <item>mpv</item>
+        <item>VLC</item>
     </string-array>
 
     <string-array name="select_size">

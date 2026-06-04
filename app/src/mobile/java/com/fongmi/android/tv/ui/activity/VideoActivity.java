@@ -81,6 +81,7 @@ import com.fongmi.android.tv.ui.dialog.DanmakuDialog;
 import com.fongmi.android.tv.ui.dialog.EpisodeGridDialog;
 import com.fongmi.android.tv.ui.dialog.EpisodeListDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
+import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.ReceiveDialog;
 import com.fongmi.android.tv.ui.dialog.SubtitleDialog;
 import com.fongmi.android.tv.ui.dialog.TrackDialog;
@@ -127,6 +128,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private boolean initAuto;
     private boolean autoMode;
     private boolean useParse;
+    private boolean portraitVod;
     private boolean rotate;
     private Runnable mR1;
     private Runnable mR2;
@@ -328,6 +330,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.next.setOnClickListener(view -> checkNext());
         mBinding.control.prev.setOnClickListener(view -> checkPrev());
         mBinding.control.setting.setOnClickListener(view -> onSetting());
+        mBinding.control.fullscreen.setOnClickListener(view -> onFullscreenButton());
+        mBinding.control.quickScale.setOnClickListener(view -> onRestoreScreenButton());
         mBinding.control.title.setOnLongClickListener(view -> onChange());
         mBinding.control.right.lock.setOnClickListener(view -> onLock());
         mBinding.control.right.rotate.setOnClickListener(view -> onRotate());
@@ -340,13 +344,14 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.action.speed.setOnClickListener(view -> onSpeed());
         mBinding.control.action.reset.setOnClickListener(view -> onReset());
         mBinding.control.action.title.setOnClickListener(view -> onTitle());
-        mBinding.control.action.player.setOnClickListener(view -> onChoose());
+        mBinding.control.action.player.setOnClickListener(view -> onKernel());
         mBinding.control.action.decode.setOnClickListener(view -> onDecode());
         mBinding.control.action.ending.setOnClickListener(view -> onEnding());
         mBinding.control.action.opening.setOnClickListener(view -> onOpening());
         mBinding.control.action.danmaku.setOnClickListener(view -> onDanmaku());
         mBinding.control.action.episodes.setOnClickListener(view -> onEpisodes());
         mBinding.control.action.text.setOnLongClickListener(view -> onTextLong());
+        mBinding.control.action.player.setOnLongClickListener(view -> onChooseLong());
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.control.action.reset.setOnLongClickListener(view -> onResetToggle());
         mBinding.control.action.ending.setOnLongClickListener(view -> onEndingReset());
@@ -409,12 +414,13 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void setDecode() {
+        mBinding.control.action.player.setText(player().getKernelText());
         mBinding.control.action.decode.setText(player().getDecodeText());
     }
 
     private void setScale(int scale) {
         mHistory.setScale(scale);
-        mBinding.exo.setResizeMode(scale);
+        setResizeMode(scale);
         mBinding.control.action.scale.setText(ResUtil.getStringArray(R.array.select_scale)[scale]);
     }
 
@@ -481,6 +487,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     private void setDetail(Vod item) {
         item.checkPic(getPic());
         item.checkName(getName());
+        setPortraitVod(item);
         mBinding.progressLayout.showContent();
         mBinding.name.setText(item.getName());
         mFlagAdapter.addAll(item.getFlags());
@@ -490,6 +497,11 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         checkKeepImg();
         setText(item);
         updateKeep();
+    }
+
+    private void setPortraitVod(Vod item) {
+        String text = item.getName() + " " + item.getTypeName() + " " + item.getTag();
+        portraitVod = text.contains("短剧") || text.contains("短视频") || text.contains("竖屏");
     }
 
     private void setText(Vod item) {
@@ -759,6 +771,15 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setR1Callback();
     }
 
+    private void onFullscreenButton() {
+        onDoubleTap();
+    }
+
+    private void onRestoreScreenButton() {
+        exitFullscreen();
+        setR1Callback();
+    }
+
     private void onSpeed() {
         mBinding.control.action.speed.setText(player().addSpeed());
         mHistory.setSpeed(player().getSpeed());
@@ -851,6 +872,20 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         setRedirect(true);
     }
 
+    private boolean onChooseLong() {
+        onChoose();
+        return true;
+    }
+
+    private void onKernel() {
+        PlayerKernelDialog.show(this, which -> {
+            mClock.setCallback(null);
+            player().switchKernel(which);
+            setR1Callback();
+            setDecode();
+        });
+    }
+
     private boolean onTextLong() {
         if (!player().haveTrack(C.TRACK_TYPE_TEXT)) return false;
         onSubtitleClick();
@@ -875,16 +910,24 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
 
     private void enterFullscreen() {
         if (isFullscreen()) return;
+        boolean portrait = shouldUsePortraitFullscreen();
         setFullscreen(true);
-        if (isLand() && !player().isPortrait()) setTransition();
+        if (isLand() && !portrait) setTransition();
         mBinding.video.setLayoutParams(new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT));
-        setRequestedOrientation(player().isPortrait() ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        setRequestedOrientation(portrait ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         mBinding.control.title.setVisibility(View.VISIBLE);
-        setRotate(player().isPortrait());
+        setRotate(portrait);
         mKeyDown.resetScale();
         App.post(mR3, 2000);
         setDanmakuSize();
         hideControl();
+    }
+
+    private boolean shouldUsePortraitFullscreen() {
+        if (portraitVod) return true;
+        if (player().isPortrait()) return true;
+        if (player().isLandscape()) return false;
+        return false;
     }
 
     private void exitFullscreen() {
@@ -966,6 +1009,8 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
         mBinding.control.parse.setVisibility(isFullscreen() && isUseParse() ? View.VISIBLE : View.GONE);
         mBinding.control.action.getRoot().setVisibility(isFullscreen() ? View.VISIBLE : View.GONE);
         mBinding.control.right.lock.setVisibility(isFullscreen() ? View.VISIBLE : View.GONE);
+        mBinding.control.fullscreen.setVisibility(isFullscreen() || isLock() ? View.GONE : View.VISIBLE);
+        mBinding.control.quickScale.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
         mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.cast.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
@@ -1110,6 +1155,7 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void updateVod(Vod item) {
+        setPortraitVod(item);
         boolean id = !item.getId().isEmpty();
         boolean pic = !item.getPic().isEmpty();
         boolean name = !item.getName().isEmpty();
@@ -1281,7 +1327,10 @@ public class VideoActivity extends PlaybackActivity implements Clock.Callback, C
     }
 
     private void checkOrientation() {
-        if (isFullscreen() && !isRotate() && player().isPortrait()) {
+        if (isFullscreen() && portraitVod) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
+            setRotate(true);
+        } else if (isFullscreen() && !isRotate() && player().isPortrait()) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
             setRotate(true);
         } else if (isFullscreen() && isRotate() && player().isLandscape()) {

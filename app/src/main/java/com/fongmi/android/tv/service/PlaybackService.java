@@ -437,6 +437,11 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
     }
 
     @Override
+    public void onPlayerDispose(boolean freshRenderSurface) {
+        playerCallbacks.forEach(callback -> callback.onPlayerDispose(freshRenderSurface));
+    }
+
+    @Override
     public void onPlayerRebuild(Player newPlayer) {
         exoPlayer.removeListener(listener);
         exoPlayer = newPlayer;
@@ -511,6 +516,9 @@ public class PlaybackService extends MediaLibraryService implements MediaLibrary
         }
 
         default void onError(String msg) {
+        }
+
+        default void onPlayerDispose(boolean freshRenderSurface) {
         }
 
         default void onPlayerRebuild(Player player) {

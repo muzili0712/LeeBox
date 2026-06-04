@@ -41,6 +41,8 @@
     <string name="play_timer">Timer</string>
     <string name="play_title">Chapter</string>
     <string name="play_scale">Default</string>
+    <string name="play_fullscreen">Fullscreen</string>
+    <string name="play_restore_screen">Restore screen</string>
     <string name="play_config">Config</string>
     <string name="play_change">Change</string>
     <string name="play_invert">Invert</string>
@@ -95,6 +97,7 @@
 
     <!-- Player -->
     <string name="player">Player</string>
+    <string name="player_kernel">Player kernel</string>
     <string name="player_render">Render</string>
     <string name="player_scale">Scale</string>
     <string name="player_libass">libass</string>
@@ -162,6 +165,14 @@
     <string-array name="select_decode">
         <item>Soft</item>
         <item>Hard</item>
+    </string-array>
+
+    <string-array name="select_player_kernel">
+        <item>System</item>
+        <item>EXO</item>
+        <item>IJK</item>
+        <item>mpv</item>
+        <item>VLC</item>
     </string-array>
 
     <string-array name="select_render">

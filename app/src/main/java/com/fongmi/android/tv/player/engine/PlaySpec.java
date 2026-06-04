@@ -28,6 +28,7 @@ public class PlaySpec {
     private String key;
     private String url;
     private Drm drm;
+    private long startPositionMs;
 
     public static PlaySpec from(String key, String url, Map<String, String> headers, MediaMetadata metadata) {
         return new PlaySpec(key, url, headers, null, null, null, null, metadata);
@@ -106,6 +107,14 @@ public class PlaySpec {
 
     public void setMetadata(MediaMetadata metadata) {
         this.metadata = metadata;
+    }
+
+    public long getStartPositionMs() {
+        return startPositionMs;
+    }
+
+    public void setStartPositionMs(long startPositionMs) {
+        this.startPositionMs = Math.max(0, startPositionMs);
     }
 
     public PlaySpec checkUa() {

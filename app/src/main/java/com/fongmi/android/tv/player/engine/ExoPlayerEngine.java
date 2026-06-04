@@ -124,6 +124,7 @@ public class ExoPlayerEngine implements PlayerEngine {
     private void startInternal() {
         player.setMediaItem(ExoUtil.getMediaItem(spec, decode));
         player.prepare();
+        if (spec.getStartPositionMs() > 0) player.seekTo(spec.getStartPositionMs());
         player.play();
     }
 

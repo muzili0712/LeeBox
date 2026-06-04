@@ -91,6 +91,15 @@ public class Setting {
         Prefers.put("render", render);
     }
 
+    public static int getPlayerKernel() {
+        int kernel = Prefers.getInt("player_kernel", 1);
+        return kernel >= 0 && kernel <= 4 ? kernel : 1;
+    }
+
+    public static void putPlayerKernel(int kernel) {
+        Prefers.put("player_kernel", kernel);
+    }
+
     public static int getSize() {
         return Prefers.getInt("size", 2);
     }

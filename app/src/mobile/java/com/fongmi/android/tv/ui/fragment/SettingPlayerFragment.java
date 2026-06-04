@@ -19,6 +19,7 @@ import com.fongmi.android.tv.impl.UaCallback;
 import com.fongmi.android.tv.ui.activity.HomeActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.dialog.BufferDialog;
+import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.SpeedDialog;
 import com.fongmi.android.tv.ui.dialog.UaDialog;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -32,6 +33,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaCallback, B
     private DecimalFormat format;
     private String[] background;
     private String[] caption;
+    private String[] kernel;
     private String[] render;
     private String[] scale;
 
@@ -65,6 +67,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaCallback, B
         mBinding.videoDecodeText.setText(getSwitch(Setting.isVideoPrefer()));
         mBinding.danmakuLoadText.setText(getSwitch(Setting.isDanmakuLoad()));
         mBinding.caption.setVisibility(Setting.hasCaption() ? View.VISIBLE : View.GONE);
+        mBinding.kernelText.setText((kernel = ResUtil.getStringArray(R.array.select_player_kernel))[Setting.getPlayerKernel()]);
         mBinding.scaleText.setText((scale = ResUtil.getStringArray(R.array.select_scale))[Setting.getScale()]);
         mBinding.renderText.setText((render = ResUtil.getStringArray(R.array.select_render))[Setting.getRender()]);
         mBinding.captionText.setText((caption = ResUtil.getStringArray(R.array.select_caption))[Setting.isCaption() ? 1 : 0]);
@@ -80,6 +83,7 @@ public class SettingPlayerFragment extends BaseFragment implements UaCallback, B
         mBinding.speed.setOnClickListener(this::onSpeed);
         mBinding.buffer.setOnClickListener(this::onBuffer);
         mBinding.render.setOnClickListener(this::setRender);
+        mBinding.kernel.setOnClickListener(this::onKernel);
         mBinding.tunnel.setOnClickListener(this::setTunnel);
         mBinding.caption.setOnClickListener(this::setCaption);
         mBinding.adblock.setOnClickListener(this::setAdblock);
@@ -111,6 +115,13 @@ public class SettingPlayerFragment extends BaseFragment implements UaCallback, B
             Setting.putScale(which);
             dialog.dismiss();
         }).show();
+    }
+
+    private void onKernel(View view) {
+        PlayerKernelDialog.show(requireActivity(), which -> {
+            mBinding.kernelText.setText(kernel[which]);
+            Setting.putPlayerKernel(which);
+        });
     }
 
     private void onSpeed(View view) {

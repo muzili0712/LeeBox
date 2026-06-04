@@ -2,6 +2,7 @@ package com.fongmi.android.tv.player;
 
 import android.net.Uri;
 import android.text.TextUtils;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.MediaItem;
@@ -24,8 +25,12 @@ import com.fongmi.android.tv.player.danmaku.DanPlayer;
 import com.fongmi.android.tv.player.engine.ExoPlayerEngine;
 import com.fongmi.android.tv.player.engine.PlaySpec;
 import com.fongmi.android.tv.player.engine.PlayerEngine;
+import com.fongmi.android.tv.player.my.MyPlayerEngine;
+import com.fongmi.android.tv.player.my.MyPlayerVideoSize;
+import com.fongmi.android.tv.player.my.PlayerKernelUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.google.common.net.HttpHeaders;
 
@@ -38,6 +43,9 @@ import master.flame.danmaku.ui.widget.DanmakuView;
 
 public class PlayerManager implements ParseCallback {
 
+    private static final String TAG_RENDER_SWITCH = "LB_RENDER_SWITCH";
+    private static final String TAG_KERNEL_FAILOVER = "LB_KERNEL_FAILOVER";
+
     private final Runnable runnable;
     private final Callback callback;
     private PlayerEngine engine;
@@ -48,13 +56,17 @@ public class PlayerManager implements ParseCallback {
     private Player player;
 
     private boolean initTrack;
+    private boolean[] failedKernels;
+    private int originalPlayerKernel;
+    private int playerKernel;
     private int retry;
 
     public PlayerManager(Callback callback) {
-        this.runnable = () -> callback.onError(ResUtil.getString(R.string.error_play_timeout));
-        this.engine = new ExoPlayerEngine(PlayerEngine.HARD, listener);
+        this.runnable = () -> handlePlaybackFailure(ResUtil.getString(R.string.error_play_timeout));
+        this.engine = buildEngine(PlayerEngine.HARD);
         this.player = engine.getPlayer();
         this.callback = callback;
+        resetKernelFailover();
     }
 
     public void release() {
@@ -149,11 +161,11 @@ public class PlayerManager implements ParseCallback {
     }
 
     public int getVideoWidth() {
-        return videoSize == null ? 0 : videoSize.width;
+        return MyPlayerVideoSize.displayWidth(videoSize);
     }
 
     public int getVideoHeight() {
-        return videoSize == null ? 0 : videoSize.height;
+        return MyPlayerVideoSize.displayHeight(videoSize);
     }
 
     public long getPosition() {
@@ -170,6 +182,10 @@ public class PlayerManager implements ParseCallback {
 
     public String getDecodeText() {
         return engine.getDecodeText();
+    }
+
+    public String getKernelText() {
+        return ResUtil.getStringArray(R.array.select_player_kernel)[playerKernel];
     }
 
     public String getPositionTime(long delta) {
@@ -268,6 +284,7 @@ public class PlayerManager implements ParseCallback {
     public void reset() {
         App.removeCallbacks(runnable);
         retry = 0;
+        resetKernelFailover();
     }
 
     public void clear() {
@@ -284,19 +301,61 @@ public class PlayerManager implements ParseCallback {
         setMediaItem();
     }
 
+    public void switchKernel() {
+        switchKernel((Setting.getPlayerKernel() + 1) % ResUtil.getStringArray(R.array.select_player_kernel).length);
+    }
+
+    public void switchKernel(int kernel) {
+        Log.d(TAG_RENDER_SWITCH, "switchKernel request from=" + playerKernel + " to=" + kernel + " empty=" + isEmpty());
+        if (isEmpty()) {
+            Setting.putPlayerKernel(kernel);
+            resetKernelFailover();
+            return;
+        }
+        spec.setStartPositionMs(Math.max(0, getPosition()));
+        Setting.putPlayerKernel(kernel);
+        resetKernelFailover();
+        retry = 0;
+        setMediaItem();
+    }
+
+    private PlayerEngine buildEngine(int decode) {
+        playerKernel = Setting.getPlayerKernel();
+        int targetDecode = PlayerKernelUtil.defaultDecode(playerKernel, decode);
+        return PlayerKernelUtil.isMedia3(playerKernel) ? new ExoPlayerEngine(targetDecode, listener) : new MyPlayerEngine(PlayerKernelUtil.toMyPlayerKernel(playerKernel), targetDecode, listener);
+    }
+
+    private void syncEngineKernel() {
+        int kernel = Setting.getPlayerKernel();
+        if (kernel == playerKernel) return;
+        boolean freshRenderSurface = PlayerKernelUtil.requiresFreshRenderSurface(playerKernel, kernel);
+        int decode = PlayerKernelUtil.defaultDecode(kernel, engine == null ? PlayerEngine.HARD : engine.getDecode());
+        Log.d(TAG_RENDER_SWITCH, "syncEngineKernel old=" + playerKernel + " new=" + kernel + " freshSurface=" + freshRenderSurface + " decode=" + decode);
+        callback.onPlayerDispose(freshRenderSurface);
+        if (player != null) player.removeListener(listener);
+        if (engine != null) engine.release();
+        engine = buildEngine(decode);
+        player = engine.getPlayer();
+        if (danPlayer != null) danPlayer.attachPlayer(player);
+        callback.onPlayerRebuild(player);
+    }
+
     private void rebuildPlayer() {
+        callback.onPlayerDispose(false);
         player = engine.rebuild(listener);
         if (danPlayer != null) danPlayer.attachPlayer(player);
         callback.onPlayerRebuild(player);
     }
 
     public void start(PlaySpec spec, long timeout) {
+        resetKernelFailover();
         this.spec = spec;
         setMediaItem(timeout);
     }
 
     public void parse(String key, Result result, boolean useParse, MediaMetadata metadata) {
         stopParse();
+        resetKernelFailover();
         spec = PlaySpec.fromParse(result, key, metadata);
         parseJob = ParseJob.create(this).start(result, useParse);
     }
@@ -312,6 +371,7 @@ public class PlayerManager implements ParseCallback {
 
     private void setMediaItem(long timeout) {
         if (spec == null || spec.getUrl() == null) return;
+        syncEngineKernel();
         setDanmakus(spec.getDanmakus());
         engine.start(spec.checkUa());
         App.post(runnable, timeout);
@@ -330,6 +390,36 @@ public class PlayerManager implements ParseCallback {
         if (danPlayer != null) setDanmaku(items == null || items.isEmpty() ? Danmaku.empty() : items.get(0));
     }
 
+    private void resetKernelFailover() {
+        originalPlayerKernel = Setting.getPlayerKernel();
+        failedKernels = new boolean[PlayerKernelUtil.kernelCount()];
+    }
+
+    private boolean failoverKernel(String reason) {
+        if (spec == null || spec.getUrl() == null) return false;
+        if (failedKernels == null || failedKernels.length != PlayerKernelUtil.kernelCount()) resetKernelFailover();
+        if (playerKernel >= 0 && playerKernel < failedKernels.length) failedKernels[playerKernel] = true;
+        int next = PlayerKernelUtil.nextUntestedKernel(playerKernel, failedKernels);
+        if (next < 0) {
+            Setting.putPlayerKernel(originalPlayerKernel);
+            Log.d(TAG_KERNEL_FAILOVER, "all kernels failed, restore=" + originalPlayerKernel + " reason=" + reason);
+            return false;
+        }
+        long position = Math.max(0, getPosition());
+        spec.setStartPositionMs(position);
+        Setting.putPlayerKernel(next);
+        retry = 0;
+        App.removeCallbacks(runnable);
+        Log.d(TAG_KERNEL_FAILOVER, "switch failed kernel=" + playerKernel + " next=" + next + " position=" + position + " reason=" + reason);
+        setMediaItem();
+        return true;
+    }
+
+    private void handlePlaybackFailure(String msg) {
+        if (failoverKernel(msg)) return;
+        callback.onError(msg);
+    }
+
     public void setDanmaku(Danmaku item) {
         if (spec != null) spec.setDanmaku(item);
         if (danPlayer != null) danPlayer.setDanmaku(item);
@@ -337,6 +427,10 @@ public class PlayerManager implements ParseCallback {
 
     @Override
     public void onParseSuccess(Map<String, String> headers, String url, String from) {
+        if (TextUtils.isEmpty(url) || UrlUtil.scheme(url).isEmpty()) {
+            onParseError();
+            return;
+        }
         if (!TextUtils.isEmpty(from)) Notify.show(ResUtil.getString(R.string.parse_from, from));
         if (headers != null) headers.remove(HttpHeaders.RANGE);
         if (spec != null) spec.setHeaders(headers);
@@ -358,6 +452,8 @@ public class PlayerManager implements ParseCallback {
         void onTitlesChanged();
 
         void onError(String msg);
+
+        void onPlayerDispose(boolean freshRenderSurface);
 
         void onPlayerRebuild(Player newPlayer);
     }
@@ -387,7 +483,7 @@ public class PlayerManager implements ParseCallback {
             PlayerEngine.ErrorAction action = engine.handleError(e);
             if (action == PlayerEngine.ErrorAction.RECOVERED) return;
             if (++retry > 2) {
-                callback.onError(engine.getErrorMessage(e));
+                handlePlaybackFailure(engine.getErrorMessage(e));
                 return;
             }
             switch (action) {
@@ -395,7 +491,7 @@ public class PlayerManager implements ParseCallback {
                     toggleDecode();
                     break;
                 case FATAL:
-                    callback.onError(engine.getErrorMessage(e));
+                    handlePlaybackFailure(engine.getErrorMessage(e));
                     break;
             }
         }

@@ -75,6 +75,9 @@ android {
             exclude 'META-INF/beans.xml'
             exclude 'META-INF/versions/9/OSGI-INF/MANIFEST.MF'
         }
+        jniLibs {
+            pickFirsts += ['**/libc++_shared.so']
+        }
     }
 
     configurations.configureEach {
@@ -111,6 +114,14 @@ dependencies {
     implementation project(':catvod')
     implementation project(':chaquo')
     implementation project(':quickjs')
+    implementation 'io.github.muzili0712:player-kernel:1.0.10'
+    implementation 'io.github.muzili0712:ijkplayer-java:1.0.10'
+    implementation 'io.github.muzili0712:mpv:1.0.10'
+    implementation 'org.videolan.android:libvlc-all:3.7.0'
+    arm64_v8aImplementation 'io.github.muzili0712:ijkplayer-armv64:1.0.10'
+    armeabi_v7aImplementation 'io.github.muzili0712:ijkplayer-armv7a:1.0.10'
+    arm64_v8aImplementation 'io.github.muzili0712:mpv-arm64:1.0.10'
+    armeabi_v7aImplementation 'io.github.muzili0712:mpv-armv7a:1.0.10'
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.core:core-splashscreen:1.2.0'
     implementation 'androidx.lifecycle:lifecycle-service:2.10.0'
@@ -162,5 +173,6 @@ dependencies {
     annotationProcessor 'androidx.room:room-compiler:2.8.4'
     annotationProcessor 'com.github.bumptech.glide:compiler:' + glideVersion
     annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.3.1'
+    testImplementation 'junit:junit:4.13.2'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
 }
