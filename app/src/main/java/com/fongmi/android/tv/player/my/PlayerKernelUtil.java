@@ -1,6 +1,9 @@
 package com.fongmi.android.tv.player.my;
 
 import com.leeleo.player.base.player.PlayerKernel;
+import com.leeleo.player.kernel.PlayerKernelRegistry;
+
+import java.util.Arrays;
 
 public class PlayerKernelUtil {
 
@@ -14,6 +17,32 @@ public class PlayerKernelUtil {
 
     public static boolean isMedia3(int kernel) {
         return kernel == EXO;
+    }
+
+    public static boolean isAvailable(int kernel) {
+        if (kernel == SYSTEM || kernel == EXO) return true;
+        if (indexOf(kernel) < 0) return false;
+        try {
+            return PlayerKernelRegistry.isAvailable(toMyPlayerKernel(kernel));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static int resolveAvailableKernel(int kernel) {
+        if (isAvailable(kernel)) return kernel;
+        int[] kernels = availableKernels();
+        return kernels.length == 0 ? EXO : kernels[0];
+    }
+
+    public static int[] availableKernels() {
+        boolean[] available = new boolean[kernelCount()];
+        for (int kernel : KERNELS) available[kernel] = isAvailable(kernel);
+        return availableKernels(available);
+    }
+
+    static int[] availableKernels(boolean[] available) {
+        return Arrays.stream(KERNELS).filter(kernel -> kernel < available.length && available[kernel]).toArray();
     }
 
     public static PlayerKernel toMyPlayerKernel(int kernel) {
@@ -41,17 +70,25 @@ public class PlayerKernelUtil {
     }
 
     public static int nextUntestedKernel(int current, boolean[] failed) {
+        boolean[] available = new boolean[kernelCount()];
+        for (int kernel : KERNELS) available[kernel] = isAvailable(kernel);
+        return nextUntestedKernel(current, failed, available);
+    }
+
+    static int nextUntestedKernel(int current, boolean[] failed, boolean[] available) {
         if (failed == null || failed.length == 0) return -1;
         int start = indexOf(current);
         for (int offset = 1; offset <= KERNELS.length; offset++) {
             int kernel = KERNELS[(start + offset) % KERNELS.length];
-            if (kernel >= failed.length || !failed[kernel]) return kernel;
+            if (kernel >= failed.length) continue;
+            if (kernel >= available.length || !available[kernel]) continue;
+            if (!failed[kernel]) return kernel;
         }
         return -1;
     }
 
     private static int indexOf(int kernel) {
         for (int i = 0; i < KERNELS.length; i++) if (KERNELS[i] == kernel) return i;
-        return 0;
+        return -1;
     }
 }

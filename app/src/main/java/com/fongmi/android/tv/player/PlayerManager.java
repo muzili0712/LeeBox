@@ -57,6 +57,7 @@ public class PlayerManager implements ParseCallback {
 
     private boolean initTrack;
     private boolean[] failedKernels;
+    private int targetPlayerKernel = -1;
     private int originalPlayerKernel;
     private int playerKernel;
     private int retry;
@@ -302,31 +303,44 @@ public class PlayerManager implements ParseCallback {
     }
 
     public void switchKernel() {
-        switchKernel((Setting.getPlayerKernel() + 1) % ResUtil.getStringArray(R.array.select_player_kernel).length);
+        int[] kernels = PlayerKernelUtil.availableKernels();
+        if (kernels.length == 0) return;
+        int current = Setting.getPlayerKernel();
+        int index = 0;
+        for (int i = 0; i < kernels.length; i++) {
+            if (kernels[i] == current) {
+                index = i;
+                break;
+            }
+        }
+        switchKernel(kernels[(index + 1) % kernels.length]);
     }
 
     public void switchKernel(int kernel) {
+        kernel = PlayerKernelUtil.resolveAvailableKernel(kernel);
         Log.d(TAG_RENDER_SWITCH, "switchKernel request from=" + playerKernel + " to=" + kernel + " empty=" + isEmpty());
         if (isEmpty()) {
             Setting.putPlayerKernel(kernel);
+            targetPlayerKernel = -1;
             resetKernelFailover();
             return;
         }
         spec.setStartPositionMs(Math.max(0, getPosition()));
         Setting.putPlayerKernel(kernel);
+        targetPlayerKernel = -1;
         resetKernelFailover();
         retry = 0;
         setMediaItem();
     }
 
     private PlayerEngine buildEngine(int decode) {
-        playerKernel = Setting.getPlayerKernel();
+        playerKernel = PlayerKernelUtil.resolveAvailableKernel(getTargetPlayerKernel());
         int targetDecode = PlayerKernelUtil.defaultDecode(playerKernel, decode);
         return PlayerKernelUtil.isMedia3(playerKernel) ? new ExoPlayerEngine(targetDecode, listener) : new MyPlayerEngine(PlayerKernelUtil.toMyPlayerKernel(playerKernel), targetDecode, listener);
     }
 
     private void syncEngineKernel() {
-        int kernel = Setting.getPlayerKernel();
+        int kernel = PlayerKernelUtil.resolveAvailableKernel(getTargetPlayerKernel());
         if (kernel == playerKernel) return;
         boolean freshRenderSurface = PlayerKernelUtil.requiresFreshRenderSurface(playerKernel, kernel);
         int decode = PlayerKernelUtil.defaultDecode(kernel, engine == null ? PlayerEngine.HARD : engine.getDecode());
@@ -338,6 +352,10 @@ public class PlayerManager implements ParseCallback {
         player = engine.getPlayer();
         if (danPlayer != null) danPlayer.attachPlayer(player);
         callback.onPlayerRebuild(player);
+    }
+
+    private int getTargetPlayerKernel() {
+        return targetPlayerKernel >= 0 ? targetPlayerKernel : Setting.getPlayerKernel();
     }
 
     private void rebuildPlayer() {
@@ -391,7 +409,8 @@ public class PlayerManager implements ParseCallback {
     }
 
     private void resetKernelFailover() {
-        originalPlayerKernel = Setting.getPlayerKernel();
+        targetPlayerKernel = -1;
+        originalPlayerKernel = PlayerKernelUtil.resolveAvailableKernel(Setting.getPlayerKernel());
         failedKernels = new boolean[PlayerKernelUtil.kernelCount()];
     }
 
@@ -401,13 +420,13 @@ public class PlayerManager implements ParseCallback {
         if (playerKernel >= 0 && playerKernel < failedKernels.length) failedKernels[playerKernel] = true;
         int next = PlayerKernelUtil.nextUntestedKernel(playerKernel, failedKernels);
         if (next < 0) {
-            Setting.putPlayerKernel(originalPlayerKernel);
+            targetPlayerKernel = -1;
             Log.d(TAG_KERNEL_FAILOVER, "all kernels failed, restore=" + originalPlayerKernel + " reason=" + reason);
             return false;
         }
         long position = Math.max(0, getPosition());
         spec.setStartPositionMs(position);
-        Setting.putPlayerKernel(next);
+        targetPlayerKernel = next;
         retry = 0;
         App.removeCallbacks(runnable);
         Log.d(TAG_KERNEL_FAILOVER, "switch failed kernel=" + playerKernel + " next=" + next + " position=" + position + " reason=" + reason);
@@ -462,7 +481,7 @@ public class PlayerManager implements ParseCallback {
 
         @Override
         public void onPlaybackStateChanged(int state) {
-            if (state != Player.STATE_IDLE) App.removeCallbacks(runnable);
+            if (!PlayerStartupState.shouldKeepTimeout(state)) App.removeCallbacks(runnable);
         }
 
         @Override

@@ -80,16 +80,43 @@ public class MyPlayerBridgeTest {
     @Test
     public void nextUntestedKernelSkipsFailedKernelsInPlayerOrder() {
         boolean[] failed = new boolean[PlayerKernelUtil.kernelCount()];
+        boolean[] available = new boolean[PlayerKernelUtil.kernelCount()];
+        for (int i = 0; i < available.length; i++) available[i] = true;
         failed[PlayerKernelUtil.EXO] = true;
         failed[PlayerKernelUtil.IJK] = true;
 
-        assertEquals(PlayerKernelUtil.MPV, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.IJK, failed));
+        assertEquals(PlayerKernelUtil.MPV, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.IJK, failed, available));
 
         failed[PlayerKernelUtil.MPV] = true;
         failed[PlayerKernelUtil.VLC] = true;
-        assertEquals(PlayerKernelUtil.SYSTEM, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.VLC, failed));
+        assertEquals(PlayerKernelUtil.SYSTEM, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.VLC, failed, available));
 
         failed[PlayerKernelUtil.SYSTEM] = true;
-        assertEquals(-1, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.SYSTEM, failed));
+        assertEquals(-1, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.SYSTEM, failed, available));
+    }
+
+    @Test
+    public void nextUntestedKernelSkipsUnavailableKernels() {
+        boolean[] failed = new boolean[PlayerKernelUtil.kernelCount()];
+        boolean[] available = new boolean[PlayerKernelUtil.kernelCount()];
+        available[PlayerKernelUtil.EXO] = true;
+        available[PlayerKernelUtil.MPV] = true;
+
+        failed[PlayerKernelUtil.EXO] = true;
+
+        assertEquals(PlayerKernelUtil.MPV, PlayerKernelUtil.nextUntestedKernel(PlayerKernelUtil.EXO, failed, available));
+    }
+
+    @Test
+    public void availableKernelsPreserveOriginalKernelIds() {
+        boolean[] available = new boolean[PlayerKernelUtil.kernelCount()];
+        available[PlayerKernelUtil.EXO] = true;
+        available[PlayerKernelUtil.VLC] = true;
+
+        int[] kernels = PlayerKernelUtil.availableKernels(available);
+
+        assertEquals(2, kernels.length);
+        assertEquals(PlayerKernelUtil.EXO, kernels[0]);
+        assertEquals(PlayerKernelUtil.VLC, kernels[1]);
     }
 }

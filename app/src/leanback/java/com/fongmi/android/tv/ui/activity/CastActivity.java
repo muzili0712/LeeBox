@@ -56,6 +56,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     private Clock mClock;
     private long position;
     private int scale;
+    private boolean mRendererBound;
 
     @Override
     protected boolean customWall() {
@@ -106,7 +107,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        bindService(new Intent(this, DLNARendererService.class), mRendererConnection, Context.BIND_AUTO_CREATE);
+        mRendererBound = bindService(new Intent(this, DLNARendererService.class), mRendererConnection, Context.BIND_AUTO_CREATE);
         mClock = Clock.create(mBinding.widget.clock);
         mKeyDown = CustomKeyDownVod.create(this);
         mKeyDown.setFull(true);
@@ -341,6 +342,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     private final ServiceConnection mRendererConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
+            mRendererBound = true;
             mRenderer = ((DLNARendererService.LocalBinder) binder).getService();
             mRenderer.setDlnaActive(true);
             consumePendingSeek();
@@ -348,6 +350,7 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
+            mRendererBound = false;
             mRenderer = null;
         }
     };
@@ -523,8 +526,9 @@ public class CastActivity extends PlaybackActivity implements CustomKeyDownVod.L
     }
 
     private void releaseRenderer() {
-        if (mRenderer == null) return;
-        mRenderer.setDlnaActive(false);
+        if (mRenderer != null) mRenderer.setDlnaActive(false);
+        if (!mRendererBound) return;
+        mRendererBound = false;
         unbindService(mRendererConnection);
     }
 
